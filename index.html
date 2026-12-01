@@ -153,8 +153,25 @@
         .btn-copy {
             background: #007bff;
             color: white;
-            padding: 8px 16px;
-            white-space: nowrap;
+            padding: 8px 10px;
+            line-height: 0;
+        }
+
+        .btn-copy svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-copy .icon-done,
+        .btn-copy .icon-failed,
+        .btn-copy.copied .icon-copy,
+        .btn-copy.failed .icon-copy {
+            display: none;
+        }
+
+        .btn-copy.copied .icon-done,
+        .btn-copy.failed .icon-failed {
+            display: inline;
         }
 
         .btn-copy:hover {
@@ -165,19 +182,116 @@
             background: #28a745;
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #999;
-        }
-
         .output-url a {
             color: #007bff;
             text-decoration: none;
         }
 
+        .param-toggle {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        tr.disabled td input[type="text"] {
+            opacity: 0.45;
+            text-decoration: line-through;
+        }
+
         .output-url a:hover {
             text-decoration: underline;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .error:empty {
+            display: none;
+        }
+
+        .btn-copy.failed {
+            background: #dc3545;
+        }
+
+        .param-section {
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .section-header h2 {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .section-header h2 code {
+            background: #eef1f4;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .section-header .btn-add {
+            margin-bottom: 0;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .section-empty {
+            color: #999;
+            font-size: 13px;
+            padding: 4px 0 8px;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .section-hint,
+        .part-hint {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .section-hint {
+            margin-bottom: 10px;
+        }
+
+        .section-hint code {
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .part-hint {
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .part-name {
+            font-size: 14px;
+            color: #555;
+        }
+
+        td select {
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        .params-table {
+            margin-bottom: 0;
         }
     </style>
 </head>
@@ -186,182 +300,505 @@
         <h1>URL Query Parameter Editor</h1>
 
         <div class="input-group">
-            <label for="urlInput">Paste URL:</label>
-            <input type="text" id="urlInput" placeholder="http://example.com/api/search?q=hello&limit=10">
+            <label for="urlInput">URL:</label>
+            <input type="text" id="urlInput" placeholder="Paste a URL to edit its parameters…">
+            <div class="error" id="urlError"></div>
         </div>
 
-        <div class="input-group">
-            <label for="baseUrlInput">Base URL:</label>
-            <input type="text" id="baseUrlInput" placeholder="http://example.com/api/search">
-        </div>
+        <section class="param-section" id="baseSection">
+            <div class="section-header">
+                <h2>Base URL</h2>
+            </div>
+            <p class="section-hint">The page’s address.</p>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th style="width: 6%;"></th>
+                        <th style="width: 32%;">Part</th>
+                        <th style="width: 50%;">Value</th>
+                        <th style="width: 12%;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td></td>
+                        <td class="part-name">Scheme</td>
+                        <td>
+                            <select id="schemeInput" aria-label="Scheme">
+                                <option>https</option>
+                                <option>http</option>
+                            </select>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr id="loginRow" hidden>
+                        <td></td>
+                        <td class="part-name">Login</td>
+                        <td><input type="text" id="loginInput" aria-label="Login" placeholder="user:password"></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td class="part-name">Host</td>
+                        <td><input type="text" id="hostInput" aria-label="Host" placeholder="example.com"></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td class="part-name">Path</td>
+                        <td><input type="text" id="pathInput" aria-label="Path" placeholder="/"></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="error" id="baseUrlError"></div>
+        </section>
 
-        <button class="btn-add" id="addParam">+ Add Parameter</button>
+        <section class="param-section" id="querySection">
+            <div class="section-header">
+                <h2>Query <code>?</code></h2>
+                <button class="btn-add btn-add-param">+ Parameter</button>
+            </div>
+            <p class="section-hint">Settings sent to the server, as <code>?key=value</code>.</p>
+            <table class="params-table" hidden>
+                <thead>
+                    <tr>
+                        <th style="width: 6%;" title="Include in URL">On</th>
+                        <th style="width: 32%;">Key</th>
+                        <th style="width: 50%;">Value</th>
+                        <th style="width: 12%;">Remove</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <p class="section-empty">None</p>
+        </section>
 
-        <table id="paramsTable" style="display: none;">
-            <thead>
-                <tr>
-                    <th style="width: 35%;">Key</th>
-                    <th style="width: 50%;">Value</th>
-                    <th style="width: 15%;">Action</th>
-                </tr>
-            </thead>
-            <tbody id="paramsBody">
-            </tbody>
-        </table>
-
-        <div class="empty-state" id="emptyState">
-            Paste a URL above to start editing query parameters
-        </div>
+        <section class="param-section" id="hashSection">
+            <div class="section-header">
+                <h2>Fragment <code>#</code></h2>
+                <div class="section-actions">
+                    <button class="btn-add" id="addPrefixBtn">+ Anchor</button>
+                    <button class="btn-add btn-add-param">+ Parameter</button>
+                </div>
+            </div>
+            <p class="section-hint">Stays in the browser. <code>#section-id</code> jumps to a spot on the page. <code>#key=value</code> holds settings for an app, and <code>#/jobs</code> opens a screen in one.</p>
+            <table class="params-table" hidden>
+                <thead>
+                    <tr>
+                        <th style="width: 6%;" title="Include in URL">On</th>
+                        <th style="width: 32%;">Key</th>
+                        <th style="width: 50%;">Value</th>
+                        <th style="width: 12%;">Remove</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <p class="section-empty">None</p>
+        </section>
 
         <div class="output-group hidden" id="outputGroup">
             <div class="output-content">
                 <label>Updated URL:</label>
                 <div class="output-url" id="outputUrl"></div>
             </div>
-            <button class="btn-copy" id="copyBtn">Copy</button>
+            <button class="btn-copy" id="copyBtn" title="Copy" aria-label="Copy">
+                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg class="icon-failed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
         </div>
     </div>
 
     <script>
-        const urlInput = document.getElementById('urlInput');
-        const paramsBody = document.getElementById('paramsBody');
-        const paramsTable = document.getElementById('paramsTable');
-        const emptyState = document.getElementById('emptyState');
-        const outputUrl = document.getElementById('outputUrl');
-        const outputGroup = document.getElementById('outputGroup');
-        const baseUrlInput = document.getElementById('baseUrlInput');
-        const addParamBtn = document.getElementById('addParam');
-        const copyBtn = document.getElementById('copyBtn');
+        const $ = id => document.getElementById(id);
+        const urlInput = $('urlInput');
+        const schemeInput = $('schemeInput');
+        const loginInput = $('loginInput');
+        const loginRow = $('loginRow');
+        const hostInput = $('hostInput');
+        const pathInput = $('pathInput');
+        const addPrefixBtn = $('addPrefixBtn');
+        const outputUrl = $('outputUrl');
+        const outputGroup = $('outputGroup');
+        const copyBtn = $('copyBtn');
+        const urlError = $('urlError');
+        const baseUrlError = $('baseUrlError');
 
-        let params = [];
+        const sections = {
+            query: { el: $('querySection'), params: [] },
+            hash: { el: $('hashSection'), params: [] },
+        };
+        let fragmentPrefix = null;
+        let prefixNameEl = null;
+        let prefixHintEl = null;
+        let fragmentUsesQuestionMark = false;
+        let keepEmptyQueryMarker = false;
         let currentUrl = '';
+        let copyResetTimer = null;
 
-        urlInput.addEventListener('input', parseUrl);
-        baseUrlInput.addEventListener('input', updateOutput);
-        addParamBtn.addEventListener('click', () => addParam('', ''));
+        urlInput.addEventListener('input', () => parseUrl());
+        for (const input of [schemeInput, loginInput, hostInput, pathInput]) {
+            input.addEventListener('input', () => updateOutput());
+        }
+        addPrefixBtn.addEventListener('click', addPrefix);
         copyBtn.addEventListener('click', copyToClipboard);
+        for (const name of Object.keys(sections)) {
+            sections[name].el.querySelector('.btn-add-param').addEventListener('click', () => addParam(name));
+        }
+
+        function decodeComponent(text) {
+            try {
+                return decodeURIComponent(text.replace(/\+/g, ' '));
+            } catch (e) {
+                return text;
+            }
+        }
+
+        function parseQuery(search) {
+            const query = search.startsWith('?') ? search.slice(1) : search;
+            if (!query) return [];
+
+            return query.split('&').filter(part => part !== '').map(part => {
+                const eq = part.indexOf('=');
+                const rawKey = eq === -1 ? part : part.slice(0, eq);
+                const rawValue = eq === -1 ? '' : part.slice(eq + 1);
+                return {
+                    key: decodeComponent(rawKey),
+                    value: decodeComponent(rawValue),
+                    rawKey,
+                    rawValue,
+                    hasEq: eq !== -1,
+                };
+            });
+        }
+
+        function splitFragment(fragment) {
+            const q = fragment.indexOf('?');
+            if (q !== -1) {
+                return { prefix: fragment.slice(0, q), params: fragment.slice(q + 1), usesQuestionMark: true };
+            }
+            if (fragment.includes('=')) {
+                return { prefix: '', params: fragment, usesQuestionMark: false };
+            }
+            return { prefix: fragment, params: '', usesQuestionMark: false };
+        }
+
+        function serializeParam(p) {
+            const k = p.rawKey !== null ? p.rawKey : encodeURIComponent(p.key);
+            if (p.rawValue !== null && !p.hasEq) return k;
+            const v = p.rawValue !== null ? p.rawValue : encodeURIComponent(p.value);
+            return `${k}=${v}`;
+        }
+
+        function isBlankNewParam(p) {
+            return p.rawKey === null && p.key === '' && p.value === '';
+        }
+
+        function serializeParams(params) {
+            return params.filter(p => !p.disabled && !isBlankNewParam(p)).map(serializeParam).join('&');
+        }
+
+        function keepDisabled(oldParams, newParams) {
+            oldParams.forEach((p, i) => {
+                if (p.disabled) newParams.splice(Math.min(i, newParams.length), 0, p);
+            });
+            return newParams;
+        }
 
         function parseUrl() {
             const input = urlInput.value.trim();
 
             if (!input) {
-                params = [];
-                baseUrlInput.value = '';
-                render();
+                urlError.textContent = '';
+                sections.query.params = [];
+                sections.hash.params = [];
+                schemeInput.value = 'https';
+                loginInput.value = '';
+                loginRow.hidden = true;
+                hostInput.value = '';
+                pathInput.value = '';
+                fragmentPrefix = null;
+                fragmentUsesQuestionMark = false;
+                keepEmptyQueryMarker = false;
+                render({ sync: false });
                 return;
             }
 
+            let url;
             try {
-                const url = new URL(input);
-                baseUrlInput.value = `${url.origin}${url.pathname}`;
-
-                params = [];
-                for (const [key, value] of url.searchParams) {
-                    params.push({ key, value });
-                }
-
-                render();
+                url = new URL(input);
             } catch (e) {
-                // Invalid URL, ignore
+                urlError.textContent = 'Not a valid URL. Start with http:// or https://';
+                return;
             }
+
+            if (!['http:', 'https:'].includes(url.protocol)) {
+                urlError.textContent = 'Only http and https URLs are supported. Start with http:// or https://';
+                return;
+            }
+
+            urlError.textContent = '';
+            const fragment = splitFragment(url.hash.slice(1));
+            const queryParams = parseQuery(url.search);
+            const hashParams = parseQuery(fragment.params);
+
+            url.hash = '';
+            keepEmptyQueryMarker = url.search === '' && url.href.endsWith('?');
+            url.search = '';
+
+            const sameBase = url.href === buildBase().url?.href;
+            sections.query.params = sameBase ? keepDisabled(sections.query.params, queryParams) : queryParams;
+            sections.hash.params = sameBase ? keepDisabled(sections.hash.params, hashParams) : hashParams;
+            fragmentUsesQuestionMark = fragment.usesQuestionMark;
+
+            if (fragment.prefix) {
+                fragmentPrefix = { value: fragment.prefix };
+            } else if (!sameBase || !fragmentPrefix?.disabled) {
+                fragmentPrefix = null;
+            }
+
+            schemeInput.value = url.protocol.slice(0, -1);
+            loginInput.value = url.username + (url.password ? ':' + url.password : '');
+            loginRow.hidden = !loginInput.value;
+            hostInput.value = url.host;
+            pathInput.value = url.pathname;
+            render({ sync: false });
         }
 
-        function addParam(key = '', value = '') {
-            params.push({ key, value });
-            render();
+        function addPrefix() {
+            fragmentPrefix = { value: '' };
+            renderSection('hash');
+            updateOutput();
+            sections.hash.el.querySelector('input[data-field="prefix"]').focus();
         }
 
-        function removeParam(index) {
-            params.splice(index, 1);
-            render();
+        function removePrefix() {
+            fragmentPrefix = null;
+            renderSection('hash');
+            updateOutput();
+            addPrefixBtn.focus();
         }
 
-        function updateParam(index, field, value) {
-            params[index][field] = value;
+        function addParam(name) {
+            const section = sections[name];
+            section.params.push({ key: '', value: '', rawKey: null, rawValue: null, hasEq: true });
+            renderSection(name);
+            updateOutput();
+            const keys = section.el.querySelectorAll('input[data-field="key"]');
+            keys[keys.length - 1].focus();
+        }
+
+        function removeParam(name, index) {
+            const section = sections[name];
+            section.params.splice(index, 1);
+            renderSection(name);
+            updateOutput();
+            const buttons = section.el.querySelectorAll('.param-row .btn-remove');
+            (buttons[Math.min(index, buttons.length - 1)] || section.el.querySelector('.btn-add-param')).focus();
+        }
+
+        function updateParam(param, field, value) {
+            param[field] = value;
+            if (field === 'key') {
+                param.rawKey = null;
+            } else {
+                param.rawValue = null;
+                param.hasEq = true;
+            }
             updateOutput();
         }
 
-        function render() {
-            if (params.length === 0) {
-                paramsTable.style.display = 'none';
-                emptyState.style.display = 'block';
-            } else {
-                paramsTable.style.display = 'table';
-                emptyState.style.display = 'none';
-            }
+        function createInput(param, field) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = param[field];
+            input.placeholder = field;
+            input.dataset.field = field;
+            input.addEventListener('input', () => updateParam(param, field, input.value));
+            return input;
+        }
 
-            paramsBody.innerHTML = '';
+        function createRow(item, keyContent, valueContent, removeLabel, onRemove) {
+            const row = document.createElement('tr');
+            row.classList.toggle('disabled', !!item.disabled);
+
+            const toggle = document.createElement('input');
+            toggle.type = 'checkbox';
+            toggle.className = 'param-toggle';
+            toggle.checked = !item.disabled;
+            toggle.title = 'Include in URL';
+            toggle.setAttribute('aria-label', 'Include in URL');
+            toggle.addEventListener('change', () => {
+                item.disabled = !toggle.checked;
+                row.classList.toggle('disabled', item.disabled);
+                updateOutput();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'btn-remove';
+            removeBtn.textContent = '×';
+            removeBtn.setAttribute('aria-label', removeLabel);
+            removeBtn.addEventListener('click', onRemove);
+
+            for (const content of [toggle, keyContent, valueContent, removeBtn]) {
+                const cell = document.createElement('td');
+                cell.appendChild(content);
+                row.appendChild(cell);
+            }
+            return row;
+        }
+
+        function createPrefixRow() {
+            const prefix = fragmentPrefix;
+            const nameCell = document.createElement('div');
+            prefixNameEl = document.createElement('div');
+            prefixNameEl.className = 'part-name';
+            prefixHintEl = document.createElement('div');
+            prefixHintEl.className = 'part-hint';
+            nameCell.append(prefixNameEl, prefixHintEl);
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = prefix.value;
+            input.placeholder = 'section-id or /route';
+            input.dataset.field = 'prefix';
+            input.setAttribute('aria-label', 'Anchor or route');
+            input.addEventListener('input', () => {
+                prefix.value = input.value;
+                updateOutput();
+            });
+            return createRow(prefix, nameCell, input, 'Remove anchor or route', removePrefix);
+        }
+
+        function renderSection(name) {
+            const { el, params } = sections[name];
+            const table = el.querySelector('table');
+            const body = table.tBodies[0];
+            const prefix = name === 'hash' ? fragmentPrefix : null;
+            const isEmpty = params.length === 0 && !prefix;
+            table.hidden = isEmpty;
+            el.querySelector('.section-empty').hidden = !isEmpty;
+
+            body.replaceChildren();
+
+            if (name === 'hash') addPrefixBtn.hidden = !!prefix;
+            if (prefix) body.appendChild(createPrefixRow());
 
             params.forEach((param, index) => {
-                const row = document.createElement('tr');
-
-                row.innerHTML = `
-                    <td>
-                        <input type="text"
-                               value="${escapeHtml(param.key)}"
-                               placeholder="key"
-                               data-index="${index}"
-                               data-field="key">
-                    </td>
-                    <td>
-                        <input type="text"
-                               value="${escapeHtml(param.value)}"
-                               placeholder="value"
-                               data-index="${index}"
-                               data-field="value">
-                    </td>
-                    <td>
-                        <button class="btn-remove" data-index="${index}">×</button>
-                    </td>
-                `;
-
-                paramsBody.appendChild(row);
+                const row = createRow(param, createInput(param, 'key'), createInput(param, 'value'),
+                    'Remove parameter', () => removeParam(name, index));
+                row.classList.add('param-row');
+                body.appendChild(row);
             });
-
-            // Add event listeners
-            paramsBody.querySelectorAll('input').forEach(input => {
-                input.addEventListener('input', (e) => {
-                    const index = parseInt(e.target.dataset.index);
-                    const field = e.target.dataset.field;
-                    updateParam(index, field, e.target.value);
-                });
-            });
-
-            paramsBody.querySelectorAll('.btn-remove').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const index = parseInt(e.target.dataset.index);
-                    removeParam(index);
-                });
-            });
-
-            updateOutput();
         }
 
-        function updateOutput() {
-            const baseUrl = baseUrlInput.value.trim();
+        function render({ sync = true } = {}) {
+            renderSection('query');
+            renderSection('hash');
+            updateOutput({ sync });
+        }
 
-            if (!baseUrl) {
-                outputGroup.classList.add('hidden');
-                currentUrl = '';
+        function showOutputUnavailable(message) {
+            baseUrlError.textContent = message;
+            outputGroup.classList.add('hidden');
+            currentUrl = '';
+            urlError.textContent = urlInput.value.trim()
+                ? 'Out of date until the Base URL section below is fixed.'
+                : '';
+        }
+
+        function buildBase() {
+            const host = hostInput.value.trim();
+            const path = pathInput.value.trim();
+
+            if (!host) {
+                return { error: path || urlInput.value.trim() ? 'Enter a host, e.g. example.com' : '' };
+            }
+            if (/[\s/\\?#@]/.test(host)) {
+                return { error: 'Host should be only a name and optional port, e.g. example.com:8080' };
+            }
+            if (/[?#]/.test(path)) {
+                return { error: 'Leave ? and # out of the path. Use the Query and Fragment sections below.' };
+            }
+
+            let url;
+            try {
+                url = new URL(`${schemeInput.value}://${host}`);
+            } catch (e) {
+                return { error: 'Not a valid host.' };
+            }
+
+            const login = loginInput.value;
+            const colon = login.indexOf(':');
+            url.username = colon === -1 ? login : login.slice(0, colon);
+            url.password = colon === -1 ? '' : login.slice(colon + 1);
+            url.pathname = path;
+            return { url };
+        }
+
+        function updateOutput({ sync = true } = {}) {
+            const hashQuery = serializeParams(sections.hash.params);
+            const prefixText = fragmentPrefix ? fragmentPrefix.value.trim().replace(/^#/, '') : '';
+
+            if (fragmentPrefix) {
+                const startsWithSlash = /^!?\//.test(prefixText);
+                const isRoute = startsWithSlash || (!fragmentPrefix.disabled && hashQuery !== '');
+                prefixNameEl.textContent = isRoute ? 'Route' : 'Anchor';
+                if (startsWithSlash) prefixHintEl.textContent = 'Opens a screen in an app';
+                else if (isRoute) prefixHintEl.textContent = 'Won’t jump to a section while parameters follow it';
+                else prefixHintEl.textContent = 'Jumps to a spot on the page';
+            }
+
+            const { url, error } = buildBase();
+            if (!url) {
+                showOutputUnavailable(error);
                 return;
             }
+            baseUrlError.textContent = '';
 
-            try {
-                const url = new URL(baseUrl);
+            const query = serializeParams(sections.query.params);
+            url.hash = fragmentPrefix?.disabled ? '' : prefixText;
+            const prefix = url.hash.slice(1);
+            url.hash = '';
 
-                params.forEach(param => {
-                    if (param.key) {
-                        url.searchParams.append(param.key, param.value);
-                    }
-                });
+            let result = url.href;
+            if (query) result += '?' + query;
+            else if (keepEmptyQueryMarker) result += '?';
 
-                currentUrl = url.toString();
-                outputUrl.innerHTML = `<a href="${escapeHtml(currentUrl)}" target="_blank">${escapeHtml(currentUrl)}</a>`;
-                outputGroup.classList.remove('hidden');
-            } catch (e) {
-                outputGroup.classList.add('hidden');
-                currentUrl = '';
+            if (hashQuery) {
+                result += '#' + prefix + (prefix || fragmentUsesQuestionMark ? '?' : '') + hashQuery;
+            } else if (prefix) {
+                result += '#' + prefix;
             }
+            currentUrl = result;
+
+            outputUrl.replaceChildren();
+            const link = document.createElement('a');
+            link.href = currentUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = currentUrl;
+            outputUrl.appendChild(link);
+            outputGroup.classList.remove('hidden');
+
+            if (sync) {
+                urlInput.value = currentUrl;
+            }
+            urlError.textContent = '';
+        }
+
+        function setCopyState(className, text) {
+            clearTimeout(copyResetTimer);
+            copyBtn.classList.remove('copied', 'failed');
+            if (className) copyBtn.classList.add(className);
+            copyBtn.title = text;
+            copyBtn.setAttribute('aria-label', text);
+        }
+
+        function flashCopyButton(text, className) {
+            setCopyState(className, text);
+            copyResetTimer = setTimeout(() => setCopyState(null, 'Copy'), 2000);
         }
 
         async function copyToClipboard() {
@@ -369,22 +806,11 @@
 
             try {
                 await navigator.clipboard.writeText(currentUrl);
-                copyBtn.textContent = 'Copied!';
-                copyBtn.classList.add('copied');
-
-                setTimeout(() => {
-                    copyBtn.textContent = 'Copy';
-                    copyBtn.classList.remove('copied');
-                }, 2000);
+                flashCopyButton('Copied!', 'copied');
             } catch (e) {
                 console.error('Failed to copy:', e);
+                flashCopyButton('Copy failed', 'failed');
             }
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
         }
 
         // Initialize
