@@ -251,14 +251,23 @@
             padding: 4px 0 8px;
         }
 
-        .fragment-prefix {
-            margin-bottom: 12px;
+        .section-actions {
+            display: flex;
+            gap: 8px;
         }
 
-        .fragment-prefix label {
+        .part-name {
+            font-size: 14px;
+            color: #555;
+        }
+
+        td select {
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-family: monospace;
             font-size: 13px;
-            font-weight: normal;
-            margin-bottom: 6px;
         }
 
         .params-table {
@@ -276,16 +285,58 @@
             <div class="error" id="urlError"></div>
         </div>
 
-        <div class="input-group">
-            <label for="baseUrlInput">Base URL:</label>
-            <input type="text" id="baseUrlInput" placeholder="https://example.com/api/search">
+        <section class="param-section" id="baseSection">
+            <div class="section-header">
+                <h2>Base URL</h2>
+            </div>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th style="width: 6%;"></th>
+                        <th style="width: 32%;">Part</th>
+                        <th style="width: 50%;">Value</th>
+                        <th style="width: 12%;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td></td>
+                        <td class="part-name">Scheme</td>
+                        <td>
+                            <select id="schemeInput" aria-label="Scheme">
+                                <option>https</option>
+                                <option>http</option>
+                            </select>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr id="loginRow" hidden>
+                        <td></td>
+                        <td class="part-name">Login</td>
+                        <td><input type="text" id="loginInput" aria-label="Login" placeholder="user:password"></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td class="part-name">Host</td>
+                        <td><input type="text" id="hostInput" aria-label="Host" placeholder="example.com"></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td class="part-name">Path</td>
+                        <td><input type="text" id="pathInput" aria-label="Path" placeholder="/"></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
             <div class="error" id="baseUrlError"></div>
-        </div>
+        </section>
 
         <section class="param-section" id="querySection">
             <div class="section-header">
-                <h2>Query parameters <code>?</code></h2>
-                <button class="btn-add">+ Add</button>
+                <h2>Query <code>?</code></h2>
+                <button class="btn-add btn-add-param">+ Parameter</button>
             </div>
             <table class="params-table" hidden>
                 <thead>
@@ -298,17 +349,16 @@
                 </thead>
                 <tbody></tbody>
             </table>
-            <p class="section-empty">No query parameters</p>
+            <p class="section-empty">None</p>
         </section>
 
         <section class="param-section" id="hashSection">
             <div class="section-header">
-                <h2>Fragment parameters <code>#</code></h2>
-                <button class="btn-add">+ Add</button>
-            </div>
-            <div class="fragment-prefix">
-                <label for="fragmentPrefixInput">Route or anchor before the parameters (optional):</label>
-                <input type="text" id="fragmentPrefixInput" placeholder="e.g. /jobs or section-id">
+                <h2>Fragment <code>#</code></h2>
+                <div class="section-actions">
+                    <button class="btn-add" id="addPrefixBtn">+ Anchor or route</button>
+                    <button class="btn-add btn-add-param">+ Parameter</button>
+                </div>
             </div>
             <table class="params-table" hidden>
                 <thead>
@@ -321,7 +371,7 @@
                 </thead>
                 <tbody></tbody>
             </table>
-            <p class="section-empty">No fragment parameters</p>
+            <p class="section-empty">None</p>
         </section>
 
         <div class="output-group hidden" id="outputGroup">
@@ -340,8 +390,12 @@
     <script>
         const $ = id => document.getElementById(id);
         const urlInput = $('urlInput');
-        const baseUrlInput = $('baseUrlInput');
-        const fragmentPrefixInput = $('fragmentPrefixInput');
+        const schemeInput = $('schemeInput');
+        const loginInput = $('loginInput');
+        const loginRow = $('loginRow');
+        const hostInput = $('hostInput');
+        const pathInput = $('pathInput');
+        const addPrefixBtn = $('addPrefixBtn');
         const outputUrl = $('outputUrl');
         const outputGroup = $('outputGroup');
         const copyBtn = $('copyBtn');
@@ -352,17 +406,21 @@
             query: { el: $('querySection'), params: [] },
             hash: { el: $('hashSection'), params: [] },
         };
+        let fragmentPrefix = null;
+        let prefixNameEl = null;
         let fragmentUsesQuestionMark = false;
         let keepEmptyQueryMarker = false;
         let currentUrl = '';
         let copyResetTimer = null;
 
         urlInput.addEventListener('input', () => parseUrl());
-        baseUrlInput.addEventListener('input', () => updateOutput());
-        fragmentPrefixInput.addEventListener('input', () => updateOutput());
+        for (const input of [schemeInput, loginInput, hostInput, pathInput]) {
+            input.addEventListener('input', () => updateOutput());
+        }
+        addPrefixBtn.addEventListener('click', addPrefix);
         copyBtn.addEventListener('click', copyToClipboard);
         for (const name of Object.keys(sections)) {
-            sections[name].el.querySelector('.btn-add').addEventListener('click', () => addParam(name));
+            sections[name].el.querySelector('.btn-add-param').addEventListener('click', () => addParam(name));
         }
 
         function decodeComponent(text) {
@@ -431,8 +489,14 @@
                 urlError.textContent = '';
                 sections.query.params = [];
                 sections.hash.params = [];
-                baseUrlInput.value = '';
-                fragmentPrefixInput.value = '';
+                schemeInput.value = 'https';
+                loginInput.value = '';
+                loginRow.hidden = true;
+                hostInput.value = '';
+                pathInput.value = '';
+                fragmentPrefix = null;
+                fragmentUsesQuestionMark = false;
+                keepEmptyQueryMarker = false;
                 render({ sync: false });
                 return;
             }
@@ -441,7 +505,12 @@
             try {
                 url = new URL(input);
             } catch (e) {
-                urlError.textContent = 'Not a valid absolute URL. Include the scheme, e.g. https://';
+                urlError.textContent = 'Not a valid URL. Start with http:// or https://';
+                return;
+            }
+
+            if (!['http:', 'https:'].includes(url.protocol)) {
+                urlError.textContent = 'Only http and https URLs are supported. Start with http:// or https://';
                 return;
             }
 
@@ -454,14 +523,37 @@
             keepEmptyQueryMarker = url.search === '' && url.href.endsWith('?');
             url.search = '';
 
-            const sameBase = url.href === baseUrlInput.value.trim();
+            const sameBase = url.href === buildBase().url?.href;
             sections.query.params = sameBase ? keepDisabled(sections.query.params, queryParams) : queryParams;
             sections.hash.params = sameBase ? keepDisabled(sections.hash.params, hashParams) : hashParams;
             fragmentUsesQuestionMark = fragment.usesQuestionMark;
 
-            baseUrlInput.value = url.href;
-            fragmentPrefixInput.value = fragment.prefix;
+            if (fragment.prefix) {
+                fragmentPrefix = { value: fragment.prefix };
+            } else if (!sameBase || !fragmentPrefix?.disabled) {
+                fragmentPrefix = null;
+            }
+
+            schemeInput.value = url.protocol.slice(0, -1);
+            loginInput.value = url.username + (url.password ? ':' + url.password : '');
+            loginRow.hidden = !loginInput.value;
+            hostInput.value = url.host;
+            pathInput.value = url.pathname;
             render({ sync: false });
+        }
+
+        function addPrefix() {
+            fragmentPrefix = { value: '' };
+            renderSection('hash');
+            updateOutput();
+            sections.hash.el.querySelector('input[data-field="prefix"]').focus();
+        }
+
+        function removePrefix() {
+            fragmentPrefix = null;
+            renderSection('hash');
+            updateOutput();
+            addPrefixBtn.focus();
         }
 
         function addParam(name) {
@@ -478,8 +570,8 @@
             section.params.splice(index, 1);
             renderSection(name);
             updateOutput();
-            const buttons = section.el.querySelectorAll('.btn-remove');
-            (buttons[Math.min(index, buttons.length - 1)] || section.el.querySelector('.btn-add')).focus();
+            const buttons = section.el.querySelectorAll('.param-row .btn-remove');
+            (buttons[Math.min(index, buttons.length - 1)] || section.el.querySelector('.btn-add-param')).focus();
         }
 
         function updateParam(param, field, value) {
@@ -503,48 +595,72 @@
             return input;
         }
 
+        function createRow(item, keyContent, valueContent, removeLabel, onRemove) {
+            const row = document.createElement('tr');
+            row.classList.toggle('disabled', !!item.disabled);
+
+            const toggle = document.createElement('input');
+            toggle.type = 'checkbox';
+            toggle.className = 'param-toggle';
+            toggle.checked = !item.disabled;
+            toggle.title = 'Include in URL';
+            toggle.setAttribute('aria-label', 'Include in URL');
+            toggle.addEventListener('change', () => {
+                item.disabled = !toggle.checked;
+                row.classList.toggle('disabled', item.disabled);
+                updateOutput();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'btn-remove';
+            removeBtn.textContent = '×';
+            removeBtn.setAttribute('aria-label', removeLabel);
+            removeBtn.addEventListener('click', onRemove);
+
+            for (const content of [toggle, keyContent, valueContent, removeBtn]) {
+                const cell = document.createElement('td');
+                cell.appendChild(content);
+                row.appendChild(cell);
+            }
+            return row;
+        }
+
+        function createPrefixRow() {
+            const prefix = fragmentPrefix;
+            prefixNameEl = document.createElement('span');
+            prefixNameEl.className = 'part-name';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = prefix.value;
+            input.placeholder = 'section-id or /route';
+            input.dataset.field = 'prefix';
+            input.setAttribute('aria-label', 'Anchor or route');
+            input.addEventListener('input', () => {
+                prefix.value = input.value;
+                updateOutput();
+            });
+            return createRow(prefix, prefixNameEl, input, 'Remove anchor or route', removePrefix);
+        }
+
         function renderSection(name) {
             const { el, params } = sections[name];
             const table = el.querySelector('table');
             const body = table.tBodies[0];
-            table.hidden = params.length === 0;
-            el.querySelector('.section-empty').hidden = params.length > 0;
+            const prefix = name === 'hash' ? fragmentPrefix : null;
+            const isEmpty = params.length === 0 && !prefix;
+            table.hidden = isEmpty;
+            el.querySelector('.section-empty').hidden = !isEmpty;
 
             body.replaceChildren();
 
+            if (name === 'hash') addPrefixBtn.hidden = !!prefix;
+            if (prefix) body.appendChild(createPrefixRow());
+
             params.forEach((param, index) => {
-                const row = document.createElement('tr');
-                row.classList.toggle('disabled', !!param.disabled);
-
-                const toggleCell = document.createElement('td');
-                const toggle = document.createElement('input');
-                toggle.type = 'checkbox';
-                toggle.className = 'param-toggle';
-                toggle.checked = !param.disabled;
-                toggle.title = 'Include in URL';
-                toggle.setAttribute('aria-label', 'Include in URL');
-                toggle.addEventListener('change', () => {
-                    param.disabled = !toggle.checked;
-                    row.classList.toggle('disabled', param.disabled);
-                    updateOutput();
-                });
-                toggleCell.appendChild(toggle);
-
-                const keyCell = document.createElement('td');
-                keyCell.appendChild(createInput(param, 'key'));
-
-                const valueCell = document.createElement('td');
-                valueCell.appendChild(createInput(param, 'value'));
-
-                const actionCell = document.createElement('td');
-                const removeBtn = document.createElement('button');
-                removeBtn.className = 'btn-remove';
-                removeBtn.textContent = '×';
-                removeBtn.setAttribute('aria-label', 'Remove parameter');
-                removeBtn.addEventListener('click', () => removeParam(name, index));
-                actionCell.appendChild(removeBtn);
-
-                row.append(toggleCell, keyCell, valueCell, actionCell);
+                const row = createRow(param, createInput(param, 'key'), createInput(param, 'value'),
+                    'Remove parameter', () => removeParam(name, index));
+                row.classList.add('param-row');
                 body.appendChild(row);
             });
         }
@@ -560,34 +676,59 @@
             outputGroup.classList.add('hidden');
             currentUrl = '';
             urlError.textContent = urlInput.value.trim()
-                ? 'Out of date until the Base URL below is fixed.'
+                ? 'Out of date until the Base URL section below is fixed.'
                 : '';
         }
 
-        function updateOutput({ sync = true } = {}) {
-            const baseUrl = baseUrlInput.value.trim();
+        function buildBase() {
+            const host = hostInput.value.trim();
+            const path = pathInput.value.trim();
 
-            if (!baseUrl) {
-                showOutputUnavailable('');
-                return;
+            if (!host) {
+                return { error: path || urlInput.value.trim() ? 'Enter a host, e.g. example.com' : '' };
+            }
+            if (/[\s/\\?#@]/.test(host)) {
+                return { error: 'Host should be only a name and optional port, e.g. example.com:8080' };
+            }
+            if (/[?#]/.test(path)) {
+                return { error: 'Leave ? and # out of the path. Use the Query and Fragment sections below.' };
             }
 
             let url;
             try {
-                url = new URL(baseUrl);
+                url = new URL(`${schemeInput.value}://${host}`);
             } catch (e) {
-                showOutputUnavailable('Not a valid absolute URL.');
-                return;
+                return { error: 'Not a valid host.' };
             }
-            if (/[?#]/.test(baseUrl)) {
-                showOutputUnavailable('Leave out ? and # here. Use the parameter sections below.');
+
+            const login = loginInput.value;
+            const colon = login.indexOf(':');
+            url.username = colon === -1 ? login : login.slice(0, colon);
+            url.password = colon === -1 ? '' : login.slice(colon + 1);
+            url.pathname = path;
+            return { url };
+        }
+
+        function updateOutput({ sync = true } = {}) {
+            const hashQuery = serializeParams(sections.hash.params);
+            const prefixText = fragmentPrefix ? fragmentPrefix.value.trim().replace(/^#/, '') : '';
+
+            if (fragmentPrefix) {
+                const isRoute = /^!?\//.test(prefixText) || fragmentUsesQuestionMark || hashQuery !== '';
+                prefixNameEl.textContent = isRoute ? 'Route' : 'Anchor';
+            }
+
+            const { url, error } = buildBase();
+            if (!url) {
+                showOutputUnavailable(error);
                 return;
             }
             baseUrlError.textContent = '';
 
             const query = serializeParams(sections.query.params);
-            const hashQuery = serializeParams(sections.hash.params);
-            const prefix = fragmentPrefixInput.value.replace(/^#/, '');
+            url.hash = fragmentPrefix?.disabled ? '' : prefixText;
+            const prefix = url.hash.slice(1);
+            url.hash = '';
 
             let result = url.href;
             if (query) result += '?' + query;
@@ -601,16 +742,12 @@
             currentUrl = result;
 
             outputUrl.replaceChildren();
-            if (url.protocol === 'http:' || url.protocol === 'https:') {
-                const link = document.createElement('a');
-                link.href = currentUrl;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.textContent = currentUrl;
-                outputUrl.appendChild(link);
-            } else {
-                outputUrl.textContent = currentUrl;
-            }
+            const link = document.createElement('a');
+            link.href = currentUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = currentUrl;
+            outputUrl.appendChild(link);
             outputGroup.classList.remove('hidden');
 
             if (sync) {
