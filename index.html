@@ -256,6 +256,26 @@
             gap: 8px;
         }
 
+        .section-hint,
+        .part-hint {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .section-hint {
+            margin-bottom: 10px;
+        }
+
+        .section-hint code {
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .part-hint {
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
         .part-name {
             font-size: 14px;
             color: #555;
@@ -289,6 +309,7 @@
             <div class="section-header">
                 <h2>Base URL</h2>
             </div>
+            <p class="section-hint">The page’s address.</p>
             <table class="params-table">
                 <thead>
                     <tr>
@@ -338,6 +359,7 @@
                 <h2>Query <code>?</code></h2>
                 <button class="btn-add btn-add-param">+ Parameter</button>
             </div>
+            <p class="section-hint">Settings sent to the server, as <code>?key=value</code>.</p>
             <table class="params-table" hidden>
                 <thead>
                     <tr>
@@ -356,10 +378,11 @@
             <div class="section-header">
                 <h2>Fragment <code>#</code></h2>
                 <div class="section-actions">
-                    <button class="btn-add" id="addPrefixBtn">+ Anchor or route</button>
+                    <button class="btn-add" id="addPrefixBtn">+ Anchor</button>
                     <button class="btn-add btn-add-param">+ Parameter</button>
                 </div>
             </div>
+            <p class="section-hint">Stays in the browser. <code>#section-id</code> jumps to a spot on the page. <code>#key=value</code> holds settings for an app, and <code>#/jobs</code> opens a screen in one.</p>
             <table class="params-table" hidden>
                 <thead>
                     <tr>
@@ -408,6 +431,7 @@
         };
         let fragmentPrefix = null;
         let prefixNameEl = null;
+        let prefixHintEl = null;
         let fragmentUsesQuestionMark = false;
         let keepEmptyQueryMarker = false;
         let currentUrl = '';
@@ -627,8 +651,12 @@
 
         function createPrefixRow() {
             const prefix = fragmentPrefix;
-            prefixNameEl = document.createElement('span');
+            const nameCell = document.createElement('div');
+            prefixNameEl = document.createElement('div');
             prefixNameEl.className = 'part-name';
+            prefixHintEl = document.createElement('div');
+            prefixHintEl.className = 'part-hint';
+            nameCell.append(prefixNameEl, prefixHintEl);
 
             const input = document.createElement('input');
             input.type = 'text';
@@ -640,7 +668,7 @@
                 prefix.value = input.value;
                 updateOutput();
             });
-            return createRow(prefix, prefixNameEl, input, 'Remove anchor or route', removePrefix);
+            return createRow(prefix, nameCell, input, 'Remove anchor or route', removePrefix);
         }
 
         function renderSection(name) {
@@ -714,8 +742,12 @@
             const prefixText = fragmentPrefix ? fragmentPrefix.value.trim().replace(/^#/, '') : '';
 
             if (fragmentPrefix) {
-                const isRoute = /^!?\//.test(prefixText) || fragmentUsesQuestionMark || hashQuery !== '';
+                const startsWithSlash = /^!?\//.test(prefixText);
+                const isRoute = startsWithSlash || (!fragmentPrefix.disabled && hashQuery !== '');
                 prefixNameEl.textContent = isRoute ? 'Route' : 'Anchor';
+                if (startsWithSlash) prefixHintEl.textContent = 'Opens a screen in an app';
+                else if (isRoute) prefixHintEl.textContent = 'Won’t jump to a section while parameters follow it';
+                else prefixHintEl.textContent = 'Jumps to a spot on the page';
             }
 
             const { url, error } = buildBase();
