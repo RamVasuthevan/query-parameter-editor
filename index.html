@@ -344,7 +344,141 @@
             min-width: 0;
         }
 
+        .url-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .url-label-row label {
+            margin-bottom: 0;
+        }
+
+        .examples {
+            position: relative;
+        }
+
+        .examples summary {
+            display: inline-block;
+            padding: 5px 10px;
+            border: 1px solid #b8cbe0;
+            border-radius: 4px;
+            background: white;
+            color: #0062cc;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .examples summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .examples summary:hover,
+        .examples[open] summary {
+            background: #eaf3ff;
+        }
+
+        .examples-list {
+            position: absolute;
+            top: calc(100% + 4px);
+            right: 0;
+            z-index: 10;
+            width: min(380px, calc(100vw - 40px));
+            padding: 4px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            list-style: none;
+        }
+
+        .example-option {
+            display: block;
+            width: 100%;
+            padding: 8px 10px;
+            background: none;
+            color: #333;
+            font-weight: 400;
+            text-align: left;
+        }
+
+        .example-option:hover,
+        .example-option:focus-visible {
+            background: #eaf3ff;
+        }
+
+        .example-option strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .example-option span {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .example-card {
+            margin-top: 10px;
+            padding: 12px 14px;
+            border: 1px solid #cfe0f5;
+            border-radius: 6px;
+            background: #f4f9ff;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .example-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .example-card h2 {
+            font-size: 15px;
+        }
+
+        .example-card p {
+            margin-top: 6px;
+        }
+
+        .example-card details {
+            margin-top: 8px;
+        }
+
+        .example-card details summary {
+            color: #0062cc;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .example-card dl {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: 4px 12px;
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+        .example-card dt {
+            font-family: monospace;
+            overflow-wrap: anywhere;
+        }
+
         @media (max-width: 600px) {
+            .example-card dl {
+                grid-template-columns: 1fr;
+            }
+
+            .example-card dd {
+                margin-bottom: 4px;
+            }
+
             body {
                 padding: 8px;
             }
@@ -382,9 +516,27 @@
         <h1>URL Query Parameter Editor</h1>
 
         <div class="input-group">
-            <label for="urlInput">URL:</label>
+            <div class="url-label-row">
+                <label for="urlInput">URL:</label>
+                <details class="examples" id="examplesMenu">
+                    <summary>Show me an example</summary>
+                    <ul class="examples-list" id="examplesList"></ul>
+                </details>
+            </div>
             <input type="text" id="urlInput" placeholder="Paste a URL to edit its parameters…">
             <div class="error" id="urlError"></div>
+            <section class="example-card" id="exampleCard" aria-labelledby="exampleTitle" hidden>
+                <div class="example-card-head">
+                    <h2 id="exampleTitle"></h2>
+                    <button class="btn-remove" id="exampleClose" title="Close" aria-label="Close example">×</button>
+                </div>
+                <p id="exampleJob"></p>
+                <p><strong>Try this:</strong> <span id="exampleTry"></span></p>
+                <details>
+                    <summary>What the parameters mean</summary>
+                    <dl id="exampleParams"></dl>
+                </details>
+            </section>
         </div>
 
         <table class="url-table">
@@ -497,6 +649,146 @@
         let typingBaseline = null;
         let copyResetTimer = null;
 
+        const EXAMPLES = [
+            {
+                title: 'Clean up a shared link',
+                job: 'Remove campaign tags and ad click IDs before sending a link to a friend.',
+                url: 'https://shop.example.com/dresses/cocktail?color=red&utm_source=newsletter&utm_medium=email&utm_campaign=dec_digest&gclid=FAKE_gclid_123&fbclid=FAKE_fbclid_456',
+                tryThis: 'Untick On for the three utm_ rows, gclid and fbclid, keep color, then Copy. Tracking tags are usually safe to drop, but not always.',
+                parameters: [
+                    ['color', 'Part of what the page shows. Keep it.'],
+                    ['utm_source, utm_medium, utm_campaign', 'Google Analytics campaign tags: where the visit came from (newsletter), the medium (email) and the campaign.'],
+                    ['gclid', 'Google Ads click ID, added by auto-tagging to identify the ad click.'],
+                    ['fbclid', 'Meta click ID, added when someone clicks an ad on Facebook or Instagram.'],
+                ],
+            },
+            {
+                title: 'Link to a highlighted sentence',
+                job: 'Send a link that scrolls to an exact phrase on a page and highlights it.',
+                url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#:~:text=Causes&text=linked',
+                tryThis: 'In the Text link row, replace the word Causes with another word from the page, such as hreflang. Write spaces as %20. Then Copy and open the link.',
+                parameters: [
+                    [':~:', 'Starts the browser’s instructions. Page scripts can’t see what follows.'],
+                    ['text=', 'Text to scroll to and highlight. Dashes, commas and & inside the text must be percent-encoded.'],
+                    ['&text=', 'A second phrase to highlight.'],
+                ],
+            },
+            {
+                title: 'Open a PDF at a page',
+                job: 'Share a PDF link that opens on the right page and zoom instead of page 1.',
+                url: 'https://www.rfc-editor.org/rfc/rfc9110.pdf#page=5&zoom=150',
+                tryThis: 'Change page from 5 to 20, or untick zoom to open at the viewer’s usual zoom.',
+                parameters: [
+                    ['page', 'Page to open. Read by the browser’s PDF viewer.'],
+                    ['zoom', 'Zoom as a percentage, e.g. 150.'],
+                ],
+            },
+            {
+                title: 'Tag a campaign link',
+                job: 'Add UTM tags to a link so Google Analytics credits visits to the right campaign.',
+                url: 'https://www.example.com/spring-sale?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale_2027&utm_content=hero_button#pricing',
+                tryThis: 'Under Fragment, press “+ Parameter in query” and add utm_term = spring_dresses. It goes before #pricing, so the page still scrolls to the pricing section.',
+                parameters: [
+                    ['utm_source', 'Where the visit came from, e.g. google or a newsletter.'],
+                    ['utm_medium', 'The kind of link, e.g. cpc, banner or email.'],
+                    ['utm_campaign', 'The campaign: a product, slogan or promo code.'],
+                    ['utm_content', 'Tells apart links in the same campaign, e.g. two buttons in one email.'],
+                    ['utm_term', 'The paid search keyword.'],
+                    ['#pricing', 'Anchor: the browser scrolls to the element with this ID.'],
+                ],
+            },
+            {
+                title: 'Change a screen in a web app',
+                job: 'Jump to a screen and its filters in an app that keeps them after the #.',
+                url: 'https://app.example.com/#/orders?status=open&page=2',
+                tryThis: 'Set page to 1 and untick status, then Copy. The route stays, and only page=1 is left after it.',
+                parameters: [
+                    ['#/orders', 'Route: which screen the app shows. It stays in the browser and is never sent to the server.'],
+                    ['status, page', 'Made-up settings read by the app’s own JavaScript. Their meaning depends on the app.'],
+                ],
+            },
+            {
+                title: 'Page through an API',
+                job: 'Change the filters and page of a GitHub API request without retyping it.',
+                url: 'https://api.github.com/repos/cli/cli/issues?state=all&labels=bug&sort=updated&direction=asc&per_page=100&page=2',
+                tryThis: 'Untick labels and set page to 1, then Copy and open the link to see the first 100 issues of any label. GitHub counts pull requests as issues too.',
+                parameters: [
+                    ['state', 'open (the default), closed or all.'],
+                    ['labels', 'Comma-separated label names to filter by.'],
+                    ['sort', 'created (the default), updated or comments.'],
+                    ['direction', 'asc or desc (the default).'],
+                    ['per_page', 'Results per page: 30 by default, 100 at most.'],
+                    ['page', 'Which page of results, starting at 1.'],
+                ],
+            },
+            {
+                title: 'Read a signed download link',
+                job: 'Work out when a temporary Amazon S3 download link expires, without breaking it.',
+                url: 'https://examplebucket.s3.amazonaws.com/report.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20261214%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261214T120000Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+                tryThis: 'Read X-Amz-Date (12:00 UTC, 14 Dec 2026) and add X-Amz-Expires (300 seconds): the link stopped working at 12:05 UTC. Change nothing before you Copy, because editing any value breaks the signature.',
+                parameters: [
+                    ['X-Amz-Algorithm', 'How the link was signed.'],
+                    ['X-Amz-Credential', 'Access key ID, date, region and service. Shown decoded, copied back exactly.'],
+                    ['X-Amz-Date', 'When the link was signed, as YYYYMMDDTHHMMSSZ in UTC.'],
+                    ['X-Amz-Expires', 'Seconds the link stays valid after X-Amz-Date, up to 604800 (7 days).'],
+                    ['X-Amz-SignedHeaders', 'Headers covered by the signature.'],
+                    ['X-Amz-Signature', 'The signature. Changing any signed part makes S3 reject the link.'],
+                ],
+            },
+        ];
+
+        const examplesMenu = $('examplesMenu');
+        const exampleCard = $('exampleCard');
+
+        for (const example of EXAMPLES) {
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'example-option';
+            const title = document.createElement('strong');
+            title.textContent = example.title;
+            const job = document.createElement('span');
+            job.textContent = example.job;
+            option.append(title, job);
+            option.addEventListener('click', () => showExample(example));
+            const item = document.createElement('li');
+            item.appendChild(option);
+            $('examplesList').appendChild(item);
+        }
+
+        function showExample(example) {
+            examplesMenu.open = false;
+            urlInput.value = example.url;
+            parseUrl();
+            $('exampleTitle').textContent = example.title;
+            $('exampleJob').textContent = example.job;
+            $('exampleTry').textContent = example.tryThis;
+            $('exampleParams').replaceChildren(...example.parameters.flatMap(([name, meaning]) => {
+                const term = document.createElement('dt');
+                term.textContent = name;
+                const description = document.createElement('dd');
+                description.textContent = meaning;
+                return [term, description];
+            }));
+            exampleCard.hidden = false;
+            examplesMenu.querySelector('summary').focus();
+        }
+
+        $('exampleClose').addEventListener('click', () => {
+            exampleCard.hidden = true;
+            examplesMenu.querySelector('summary').focus();
+        });
+        examplesMenu.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !examplesMenu.open) return;
+            examplesMenu.open = false;
+            examplesMenu.querySelector('summary').focus();
+        });
+        document.addEventListener('click', event => {
+            if (!examplesMenu.contains(event.target)) examplesMenu.open = false;
+        });
+
+        urlInput.addEventListener('input', () => {
+            exampleCard.hidden = true;
+        });
         urlInput.addEventListener('input', () => {
             parseUrl();
             if (document.activeElement !== urlInput && currentUrl) urlInput.value = currentUrl;
