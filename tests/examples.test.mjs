@@ -66,8 +66,8 @@ describe('the examples menu', () => {
 describe('each example’s “Try this” works as described', () => {
     it('Clean up a shared link', async () => {
         await pickExample('Clean up a shared link');
-        for (let row = 5; row >= 1; row--) await page.click(query.toggle, { nth: row });
-        await expectUrl(page, 'https://shop.example.com/dresses/cocktail?color=red');
+        for (let row = 5; row >= 2; row--) await page.click(query.toggle, { nth: row });
+        await expectUrl(page, 'https://www.google.com/maps/search/?api=1&query=CN+Tower%2C+Toronto');
     });
 
     it('Link to a highlighted sentence', async () => {
@@ -86,15 +86,14 @@ describe('each example’s “Try this” works as described', () => {
     it('Tag a campaign link', async () => {
         await pickExample('Tag a campaign link');
         await page.click(fragment.addToQuery);
-        await typePair('utm_term', 'spring_dresses');
-        await expectUrl(page, 'https://www.example.com/spring-sale?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale_2027&utm_content=hero_button&utm_term=spring_dresses#pricing');
+        await typePair('utm_term', 'code_hosting');
+        await expectUrl(page, 'https://github.com/pricing?utm_source=google&utm_medium=cpc&utm_campaign=team_plans&utm_content=compare_link&utm_term=code_hosting#compare-plans');
     });
 
-    it('Change a screen in a web app', async () => {
-        await pickExample('Change a screen in a web app');
-        await page.fill(fragment.value, '1', { nth: 1 });
-        await page.click(fragment.toggle, { nth: 0 });
-        await expectUrl(page, 'https://app.example.com/#/orders?page=1');
+    it('Open a screen in a web app', async () => {
+        await pickExample('Open a screen in a web app');
+        await page.fill(fragment.headField, '/store/getInventory');
+        await expectUrl(page, 'https://petstore.swagger.io/#/store/getInventory');
     });
 
     it('Page through an API', async () => {

@@ -653,13 +653,13 @@
             {
                 title: 'Clean up a shared link',
                 job: 'Remove campaign tags and ad click IDs before sending a link to a friend.',
-                url: 'https://shop.example.com/dresses/cocktail?color=red&utm_source=newsletter&utm_medium=email&utm_campaign=dec_digest&gclid=FAKE_gclid_123&fbclid=FAKE_fbclid_456',
-                tryThis: 'Untick On for the three utm_ rows, gclid and fbclid, keep color, then Copy. Tracking tags are usually safe to drop, but not always.',
+                url: 'https://www.google.com/maps/search/?api=1&query=CN+Tower%2C+Toronto&utm_source=newsletter&utm_medium=email&utm_campaign=dec_digest&fbclid=IwAR0abc123',
+                tryThis: 'Untick On for the three utm_ rows and fbclid, keep api and query, then Copy and open the link. Tracking tags are usually safe to drop, but not always.',
                 parameters: [
-                    ['color', 'Part of what the page shows. Keep it.'],
+                    ['api', 'Tells Google Maps this is a Maps URL. Always 1. Keep it.'],
+                    ['query', 'What to search for on the map. Keep it.'],
                     ['utm_source, utm_medium, utm_campaign', 'Google Analytics campaign tags: where the visit came from (newsletter), the medium (email) and the campaign.'],
-                    ['gclid', 'Google Ads click ID, added by auto-tagging to identify the ad click.'],
-                    ['fbclid', 'Meta click ID, added when someone clicks an ad on Facebook or Instagram.'],
+                    ['fbclid', 'Meta click ID, added when someone clicks an ad on Facebook or Instagram. This one is made up.'],
                 ],
             },
             {
@@ -686,25 +686,24 @@
             {
                 title: 'Tag a campaign link',
                 job: 'Add UTM tags to a link so Google Analytics credits visits to the right campaign.',
-                url: 'https://www.example.com/spring-sale?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale_2027&utm_content=hero_button#pricing',
-                tryThis: 'Under Fragment, press “+ Parameter in query” and add utm_term = spring_dresses. It goes before #pricing, so the page still scrolls to the pricing section.',
+                url: 'https://github.com/pricing?utm_source=google&utm_medium=cpc&utm_campaign=team_plans&utm_content=compare_link#compare-plans',
+                tryThis: 'Under Fragment, press “+ Parameter in query” and add utm_term = code_hosting. It goes before #compare-plans, so the page still scrolls to the plan comparison.',
                 parameters: [
                     ['utm_source', 'Where the visit came from, e.g. google or a newsletter.'],
                     ['utm_medium', 'The kind of link, e.g. cpc, banner or email.'],
                     ['utm_campaign', 'The campaign: a product, slogan or promo code.'],
                     ['utm_content', 'Tells apart links in the same campaign, e.g. two buttons in one email.'],
                     ['utm_term', 'The paid search keyword.'],
-                    ['#pricing', 'Anchor: the browser scrolls to the element with this ID.'],
+                    ['#compare-plans', 'Anchor: the browser scrolls to the element with this ID.'],
                 ],
             },
             {
-                title: 'Change a screen in a web app',
-                job: 'Jump to a screen and its filters in an app that keeps them after the #.',
-                url: 'https://app.example.com/#/orders?status=open&page=2',
-                tryThis: 'Set page to 1 and untick status, then Copy. The route stays, and only page=1 is left after it.',
+                title: 'Open a screen in a web app',
+                job: 'Link straight to one section of a web app that keeps its place after the #.',
+                url: 'https://petstore.swagger.io/#/pet/findPetsByStatus',
+                tryThis: 'In the Route row, change /pet/findPetsByStatus to /store/getInventory, then Copy and open the link: the page opens at a different API call.',
                 parameters: [
-                    ['#/orders', 'Route: which screen the app shows. It stays in the browser and is never sent to the server.'],
-                    ['status, page', 'Made-up settings read by the app’s own JavaScript. Their meaning depends on the app.'],
+                    ['#/pet/findPetsByStatus', 'Route: Swagger UI reads it as #/tag/operation and opens that API call. It stays in the browser and is never sent to the server.'],
                 ],
             },
             {
