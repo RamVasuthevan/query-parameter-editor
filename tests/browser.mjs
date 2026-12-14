@@ -16,7 +16,7 @@ export async function launch(dir){
   const server=http.createServer((q,r)=>{r.setHeader('content-type','text/html; charset=utf-8');r.end(readFileSync(path.join(dir,'index.html')))});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const origin='http://127.0.0.1:'+server.address().port;
-  const prof=mkdtempSync(tmpdir()+'/uilab-');
+  const prof=mkdtempSync(tmpdir()+'/qpe-test-');
   const proc=spawn(bin,['--headless=new','--no-first-run','--no-default-browser-check',...(process.env.CI?['--no-sandbox']:[]),'--remote-debugging-port=0','--user-data-dir='+prof,'about:blank'],{stdio:['ignore','ignore','pipe']});
   const wsUrl=await new Promise((res,rej)=>{let b='';proc.stderr.on('data',d=>{b+=d;const m=b.match(/ws:\/\/\S+/);if(m)res(m[0])});setTimeout(()=>rej(Error('browser start timeout '+b)),15000).unref()});
   const ws=new WebSocket(wsUrl);await new Promise(r=>ws.onopen=r);
@@ -50,5 +50,5 @@ export async function launch(dir){
     url:()=>ev('urlInput.value'),
     text:()=>ev('document.body.innerText'),
     async shot(f,full=true){const r=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:full});writeFileSync(f,Buffer.from(r.data,'base64'))},
-    async close(){ws.close();proc.kill();server.close();await sleep(200);rmSync(prof,{recursive:true,force:true,maxRetries:5})}};
+    async close(){ws.close();const exited=new Promise(r=>proc.exitCode!==null?r():proc.once('exit',r));proc.kill();server.close();await Promise.race([exited,sleep(5000)]);try{rmSync(prof,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch(e){console.warn('Could not remove the temporary Chrome profile:',e.message)}}};
   return p}
