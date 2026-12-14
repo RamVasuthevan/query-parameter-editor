@@ -63,7 +63,7 @@ describe('the example chips', () => {
     });
 
     it('puts each parameter’s meaning under its row and highlights the rows “Try this” names', async () => {
-        await pickExample('Page through an API');
+        await pickExample('Edit an API URL');
         const { targets, notes } = await annotations('query');
         assert.deepEqual(targets, ['labels', 'page']);
         assert.deepEqual(Object.keys(notes), ['state', 'labels', 'sort', 'direction', 'per_page', 'page']);
@@ -73,35 +73,36 @@ describe('the example chips', () => {
     });
 
     it('a name covering several keys explains them once', async () => {
-        await pickExample('Clean up a shared link');
+        await pickExample('Remove trackers from a link');
         const { notes, targets } = await annotations('query');
         assert.deepEqual(targets, ['utm_source', 'utm_medium', 'utm_campaign']);
-        assert.match(notes.utm_source, /Google Analytics campaign tags/);
+        assert.match(notes.utm_source, /Tracking parameters for analytics/);
         assert.equal(notes.utm_medium, 'Used in Try this. Same as utm_source above.');
     });
 
     it('notes the route, anchor and text link rows', async () => {
-        await pickExample('Open a screen in a web app');
+        await pickExample('Deep link into a web app');
         assert.match((await annotations('hash')).notes.Route, /opens that API call/);
         await page.fill(fragment.headField, '/store/getInventory');
         assert.deepEqual((await annotations('hash')).orphans, [], 'an edited route leaves no “isn’t in this URL yet” note');
-        await pickExample('Link to a highlighted sentence');
+        await pickExample('Link to highlighted text');
         const { notes, targets } = await annotations('hash');
         assert.match(notes['Text link'], /:~:.*text=.*&text=/s);
         assert.deepEqual(targets, ['Text link']);
     });
 
     it('a key not in the URL yet gets its own note, which moves to the row once added', async () => {
-        await pickExample('Tag a campaign link');
+        await pickExample('Add UTM tracking parameters');
         assert.equal((await annotations('query')).orphans.length, 1);
-        assert.ok(await page.evaluate(() => document.querySelector('#hashSection .add-to-query').classList.contains('example-target')));
-        await page.click(fragment.addToQuery);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('button.example-target')].map(b => `${b.closest('tbody').id} ${b.textContent}`)), ['querySection + Parameter']);
+        assert.deepEqual((await annotations('hash')).targets, [], 'the anchor row is left alone');
+        await page.click(query.addParameter);
         await typePair('utm_term', 'code_hosting');
         const { orphans, notes, targets } = await annotations('query');
         assert.deepEqual(orphans, []);
         assert.equal(notes.utm_term, 'Used in Try this. The paid search keyword.');
         assert.deepEqual(targets, ['utm_term']);
-        assert.deepEqual((await annotations('hash')).targets, ['Anchor']);
+        assert.deepEqual((await annotations('hash')).targets, []);
     });
 
     it('typing a different URL clears the strip, notes and highlights', async () => {
@@ -138,13 +139,13 @@ describe('the example chips', () => {
     });
 
     it('clicking the chosen chip again removes the example', async () => {
-        await pickExample('Clean up a shared link');
+        await pickExample('Remove trackers from a link');
         await page.click('.example-chip[aria-pressed=true]');
         assert.deepEqual(await isCleared(), CLEARED);
     });
 
     it('Escape removes the example, but not while typing in a field', async () => {
-        await pickExample('Tag a campaign link');
+        await pickExample('Add UTM tracking parameters');
         await page.click(query.key);
         await page.press('Escape');
         assert.ok(await stripIsVisible());
@@ -155,26 +156,26 @@ describe('the example chips', () => {
 
     it('once the example is edited, Escape and its chip keep the URL and only drop the notes', async () => {
         const edited = 'https://api.github.com/repos/cli/cli/issues?state=all&sort=updated&direction=asc&per_page=100&page=2';
-        await pickExample('Page through an API');
+        await pickExample('Edit an API URL');
         await page.click(query.toggle, { nth: 1 });
         await page.press('Escape');
         assert.deepEqual(await isCleared(), { ...CLEARED, url: edited, rows: 6 });
 
-        await pickExample('Page through an API');
+        await pickExample('Edit an API URL');
         await page.click(query.toggle, { nth: 1 });
         await page.click('.example-chip[aria-pressed=true]');
         assert.deepEqual(await isCleared(), { ...CLEARED, url: edited, rows: 6 });
     });
 
     it('the clear button removes an edited example too', async () => {
-        await pickExample('Page through an API');
+        await pickExample('Edit an API URL');
         await page.click(query.toggle, { nth: 1 });
         await page.click('#exampleClose');
         assert.deepEqual(await isCleared(), CLEARED);
     });
 
     it('fits a 375px phone without sideways scrolling', async () => {
-        for (const title of ['Keep a + in a search', 'Link to a highlighted sentence']) {
+        for (const title of ['Edit a search URL', 'Link to highlighted text']) {
             await pickExample(title, { width: 375, height: 812 });
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 375), title);
         }
@@ -182,14 +183,14 @@ describe('the example chips', () => {
 });
 
 describe('each example’s “Try this” works as described', () => {
-    it('Clean up a shared link', async () => {
-        await pickExample('Clean up a shared link');
+    it('Remove trackers from a link', async () => {
+        await pickExample('Remove trackers from a link');
         for (let row = 4; row >= 2; row--) await page.click(query.toggle, { nth: row });
         await expectUrl(page, 'https://www.google.com/maps/search/?api=1&query=CN+Tower%2C+Toronto');
     });
 
-    it('Link to a highlighted sentence', async () => {
-        await pickExample('Link to a highlighted sentence');
+    it('Link to highlighted text', async () => {
+        await pickExample('Link to highlighted text');
         await page.fill(fragment.headField, ':~:text=hreflang&text=linked');
         await expectUrl(page, 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#:~:text=hreflang&text=linked');
     });
@@ -201,32 +202,32 @@ describe('each example’s “Try this” works as described', () => {
         await expectUrl(page, 'https://www.rfc-editor.org/rfc/rfc9110.pdf#page=20&zoom=150');
     });
 
-    it('Tag a campaign link', async () => {
-        await pickExample('Tag a campaign link');
-        await page.click(fragment.addToQuery);
+    it('Add UTM tracking parameters', async () => {
+        await pickExample('Add UTM tracking parameters');
+        await page.click(query.addParameter);
         await typePair('utm_term', 'code_hosting');
         await expectUrl(page, 'https://github.com/pricing?utm_source=google&utm_medium=cpc&utm_campaign=team_plans&utm_content=compare_link&utm_term=code_hosting#compare-plans');
     });
 
-    it('Open a screen in a web app', async () => {
-        await pickExample('Open a screen in a web app');
+    it('Deep link into a web app', async () => {
+        await pickExample('Deep link into a web app');
         await page.fill(fragment.headField, '/store/getInventory');
         await expectUrl(page, 'https://petstore.swagger.io/#/store/getInventory');
     });
 
-    it('Page through an API', async () => {
-        await pickExample('Page through an API');
+    it('Edit an API URL', async () => {
+        await pickExample('Edit an API URL');
         await page.click(query.toggle, { nth: 1 });
         await page.fill(query.value, '1', { nth: 5 });
         await expectUrl(page, 'https://api.github.com/repos/cli/cli/issues?state=all&sort=updated&direction=asc&per_page=100&page=1');
     });
 
-    it('Keep a + in a search', async () => {
-        await pickExample('Keep a + in a search');
-        assert.deepEqual((await annotations('query')).targets, ['ns0']);
-        await page.click(query.toggle, { nth: 3 });
-        await expectUrl(page, 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&fulltext=1');
-        await page.click(query.toggle, { nth: 3 });
+    it('Edit a search URL', async () => {
+        await pickExample('Edit a search URL');
+        assert.deepEqual((await annotations('query')).targets, ['fulltext']);
+        await page.click(query.toggle, { nth: 2 });
+        await expectUrl(page, 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&ns0=1');
+        await page.click(query.toggle, { nth: 2 });
         await expectUrl(page, 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&fulltext=1&ns0=1');
     });
 });
