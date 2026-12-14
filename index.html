@@ -63,20 +63,6 @@
             margin-bottom: 20px;
         }
 
-        th {
-            background: #f8f9fa;
-            padding: 12px;
-            text-align: left;
-            font-weight: 600;
-            color: #333;
-            border-bottom: 2px solid #dee2e6;
-        }
-
-        td {
-            padding: 8px 12px;
-            border-bottom: 1px solid #dee2e6;
-        }
-
         td input {
             width: 100%;
             padding: 6px 8px;
@@ -99,28 +85,6 @@
             font-size: 14px;
             font-weight: 500;
             transition: background 0.2s;
-        }
-
-        .btn-remove {
-            background: #dc3545;
-            color: white;
-            padding: 4px 10px;
-            font-size: 16px;
-            line-height: 1;
-        }
-
-        .btn-remove:hover {
-            background: #c82333;
-        }
-
-        .btn-add {
-            background: #28a745;
-            color: white;
-            margin-bottom: 20px;
-        }
-
-        .btn-add:hover {
-            background: #218838;
         }
 
         .output-group {
@@ -153,8 +117,25 @@
         .btn-copy {
             background: #007bff;
             color: white;
-            padding: 8px 16px;
-            white-space: nowrap;
+            padding: 8px 10px;
+            line-height: 0;
+        }
+
+        .btn-copy svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-copy .icon-done,
+        .btn-copy .icon-failed,
+        .btn-copy.copied .icon-copy,
+        .btn-copy.failed .icon-copy {
+            display: none;
+        }
+
+        .btn-copy.copied .icon-done,
+        .btn-copy.failed .icon-failed {
+            display: inline;
         }
 
         .btn-copy:hover {
@@ -165,19 +146,234 @@
             background: #28a745;
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #999;
-        }
-
         .output-url a {
             color: #007bff;
             text-decoration: none;
         }
 
+        .param-toggle {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        tr.disabled td input[type="text"] {
+            opacity: 0.45;
+            text-decoration: line-through;
+        }
+
         .output-url a:hover {
             text-decoration: underline;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .error:empty {
+            display: none;
+        }
+
+        .btn-copy.failed {
+            background: #dc3545;
+        }
+
+        .part-name {
+            font-size: 14px;
+            color: #555;
+        }
+
+        td select {
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-family: monospace;
+            font-size: 13px;
+        }
+    
+        .url-table {
+            table-layout: fixed;
+        }
+
+        .col-toggle,
+        .col-remove {
+            width: 40px;
+        }
+
+        .col-key {
+            width: 32%;
+        }
+
+        .url-table td,
+        .url-table th {
+            padding: 4px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .url-table thead th {
+            color: #666;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .url-table td:first-child {
+            text-align: center;
+        }
+
+        .url-table td:last-child {
+            text-align: right;
+        }
+
+        .url-table td.wide,
+        .group-row th {
+            text-align: left;
+        }
+
+        .param-toggle {
+            vertical-align: middle;
+        }
+
+        .group-row th {
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 400;
+        }
+
+        .group-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 2px 12px;
+        }
+
+        .group-row h2 {
+            font-size: 15px;
+            color: #333;
+        }
+
+        .group-row h2 code {
+            margin-left: 2px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: #e6eaee;
+            font-size: 14px;
+        }
+
+        .group-hint {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .group-row + tr > td {
+            padding-top: 8px;
+        }
+
+        tbody tr:last-child > td,
+        #baseSection tr:has(#pathInput) > td {
+            padding-bottom: 14px;
+        }
+
+        .add-line:not(.warn) > .btn-quiet:first-child {
+            margin-left: -8px;
+        }
+
+        .btn-remove {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            background: none;
+            color: #b02a37;
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .btn-remove:hover {
+            background: #fbe9eb;
+        }
+
+        .add-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 8px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .add-line.warn {
+            padding: 6px 8px;
+            border-radius: 4px;
+            background: #fff6e0;
+            color: #6b4e00;
+        }
+
+        .add-line .text {
+            overflow-wrap: anywhere;
+        }
+
+        .btn-quiet {
+            padding: 5px 8px;
+            background: none;
+            color: #0062cc;
+            font-size: 13px;
+        }
+
+        .btn-quiet:hover {
+            background: #eaf3ff;
+        }
+
+        .btn-outline {
+            border: 1px solid #b8cbe0;
+            background: white;
+        }
+
+        button:focus-visible,
+        .param-toggle:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #007bff;
+            outline-offset: 1px;
+        }
+
+        .output-content {
+            min-width: 0;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 8px;
+            }
+
+            .container {
+                padding: 16px 10px;
+            }
+
+            .col-toggle,
+            .col-remove {
+                width: 32px;
+            }
+
+            .group-row th {
+                padding: 8px;
+            }
+
+            .url-table td input[type="text"],
+            .url-table td select {
+                min-height: 40px;
+            }
+
+            .btn-quiet {
+                min-height: 36px;
+            }
+
+            .btn-remove {
+                height: 40px;
+            }
         }
     </style>
 </head>
@@ -186,182 +382,704 @@
         <h1>URL Query Parameter Editor</h1>
 
         <div class="input-group">
-            <label for="urlInput">Paste URL:</label>
-            <input type="text" id="urlInput" placeholder="http://example.com/api/search?q=hello&limit=10">
+            <label for="urlInput">URL:</label>
+            <input type="text" id="urlInput" placeholder="Paste a URL to edit its parameters…">
+            <div class="error" id="urlError"></div>
         </div>
 
-        <div class="input-group">
-            <label for="baseUrlInput">Base URL:</label>
-            <input type="text" id="baseUrlInput" placeholder="http://example.com/api/search">
-        </div>
-
-        <button class="btn-add" id="addParam">+ Add Parameter</button>
-
-        <table id="paramsTable" style="display: none;">
+        <table class="url-table">
+            <colgroup>
+                <col class="col-toggle">
+                <col class="col-key">
+                <col>
+                <col class="col-remove">
+            </colgroup>
             <thead>
                 <tr>
-                    <th style="width: 35%;">Key</th>
-                    <th style="width: 50%;">Value</th>
-                    <th style="width: 15%;">Action</th>
+                    <th scope="col" title="Include in URL">On</th>
+                    <th scope="col">Part or key</th>
+                    <th scope="col">Value</th>
+                    <td></td>
                 </tr>
             </thead>
-            <tbody id="paramsBody">
+            <tbody id="baseSection">
+                <tr class="group-row">
+                    <th colspan="4" scope="rowgroup">
+                        <div class="group-line">
+                            <h2>Base URL</h2>
+                            <span class="group-hint">The page’s address.</span>
+                        </div>
+                    </th>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td class="part-name">Scheme</td>
+                    <td class="wide"><select id="schemeInput" aria-label="Scheme"><option>https</option><option>http</option></select></td>
+                    <td></td>
+                </tr>
+                <tr id="loginRow" hidden>
+                    <td></td>
+                    <td class="part-name">Login</td>
+                    <td class="wide"><input type="text" id="loginInput" aria-label="Login" placeholder="user:password"></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td class="part-name">Host</td>
+                    <td class="wide"><input type="text" id="hostInput" aria-label="Host" placeholder="example.com"></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td class="part-name">Path</td>
+                    <td class="wide"><input type="text" id="pathInput" aria-label="Path" placeholder="/"></td>
+                    <td></td>
+                </tr>
+                <tr id="baseErrorRow" hidden>
+                    <td></td>
+                    <td colspan="3" class="wide"><div class="error" id="baseUrlError"></div></td>
+                </tr>
+            </tbody>
+            <tbody id="querySection">
+                <tr class="group-row">
+                    <th colspan="4" scope="rowgroup">
+                        <div class="group-line">
+                            <h2>Query <code>?</code></h2>
+                            <span class="group-hint">Parameters sent to the server.</span>
+                        </div>
+                    </th>
+                </tr>
+            </tbody>
+            <tbody id="hashSection">
+                <tr class="group-row">
+                    <th colspan="4" scope="rowgroup">
+                        <div class="group-line">
+                            <h2>Fragment <code>#</code></h2>
+                            <span class="group-hint" id="hashHint" role="status"></span>
+                        </div>
+                    </th>
+                </tr>
             </tbody>
         </table>
-
-        <div class="empty-state" id="emptyState">
-            Paste a URL above to start editing query parameters
-        </div>
 
         <div class="output-group hidden" id="outputGroup">
             <div class="output-content">
                 <label>Updated URL:</label>
                 <div class="output-url" id="outputUrl"></div>
             </div>
-            <button class="btn-copy" id="copyBtn">Copy</button>
+            <button class="btn-copy" id="copyBtn" title="Copy" aria-label="Copy">
+                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg class="icon-failed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
         </div>
     </div>
 
     <script>
-        const urlInput = document.getElementById('urlInput');
-        const paramsBody = document.getElementById('paramsBody');
-        const paramsTable = document.getElementById('paramsTable');
-        const emptyState = document.getElementById('emptyState');
-        const outputUrl = document.getElementById('outputUrl');
-        const outputGroup = document.getElementById('outputGroup');
-        const baseUrlInput = document.getElementById('baseUrlInput');
-        const addParamBtn = document.getElementById('addParam');
-        const copyBtn = document.getElementById('copyBtn');
+        const $ = id => document.getElementById(id);
+        const urlInput = $('urlInput');
+        const schemeInput = $('schemeInput');
+        const loginInput = $('loginInput');
+        const loginRow = $('loginRow');
+        const hostInput = $('hostInput');
+        const pathInput = $('pathInput');
+        const outputUrl = $('outputUrl');
+        const outputGroup = $('outputGroup');
+        const copyBtn = $('copyBtn');
+        const urlError = $('urlError');
+        const baseUrlError = $('baseUrlError');
 
-        let params = [];
+        const sections = {
+            query: { el: $('querySection'), ...emptyList() },
+            hash: { el: $('hashSection'), ...emptyList(), heads: [], lead: false },
+        };
         let currentUrl = '';
+        let typingBaseline = null;
+        let copyResetTimer = null;
 
-        urlInput.addEventListener('input', parseUrl);
-        baseUrlInput.addEventListener('input', updateOutput);
-        addParamBtn.addEventListener('click', () => addParam('', ''));
+        urlInput.addEventListener('input', () => {
+            parseUrl();
+            if (document.activeElement !== urlInput && currentUrl) urlInput.value = currentUrl;
+        });
+        urlInput.addEventListener('focus', () => {
+            typingBaseline = snapshot();
+        });
+        urlInput.addEventListener('blur', () => {
+            typingBaseline = null;
+        });
+        urlInput.addEventListener('change', () => {
+            if (currentUrl) urlInput.value = currentUrl;
+        });
+        for (const input of [schemeInput, loginInput, hostInput, pathInput]) {
+            input.addEventListener('input', () => updateOutput());
+        }
         copyBtn.addEventListener('click', copyToClipboard);
+
+        for (const name of Object.keys(sections)) {
+            const line = document.createElement('div');
+            line.className = 'add-line';
+            const cell = document.createElement('td');
+            cell.colSpan = 3;
+            cell.className = 'wide';
+            cell.appendChild(line);
+            const row = document.createElement('tr');
+            row.append(document.createElement('td'), cell);
+            sections[name].el.appendChild(row);
+            Object.assign(sections[name], { addRow: row, addLine: line });
+        }
+
+        function emptyList() {
+            return { params: [], mark: false, hadParams: false };
+        }
+
+        function parseParam(part) {
+            const eq = part.indexOf('=');
+            const rawKey = eq === -1 ? part : part.slice(0, eq);
+            const rawValue = eq === -1 ? '' : part.slice(eq + 1);
+            const key = decodeComponent(rawKey);
+            const value = decodeComponent(rawValue);
+            return { key, value, raw: { key: rawKey, value: rawValue, hasEq: eq !== -1 }, original: { key, value }, gap: part === '' };
+        }
+
+        // raw is null when the delimiter itself is absent.
+        function parseList(raw) {
+            if (!raw) return { ...emptyList(), mark: raw === '' };
+            const params = raw.split('&').map(parseParam);
+            return { params, mark: false, hadParams: params.some(p => !p.gap) };
+        }
+
+        function parseFragment(raw, splitAnchor = false) {
+            const withList = (text, head, lead) => {
+                const list = parseList(text);
+                const heads = head === '' ? [] : [{ value: head, raw: head, mark: text === '' }];
+                if (heads.length) list.mark = false;
+                return { ...list, heads, lead: lead && head === '' };
+            };
+            if (!raw) return withList(raw, '', false);
+
+            const q = raw.indexOf('?');
+            const before = q === -1 ? raw : raw.slice(0, q);
+            const after = q === -1 ? null : raw.slice(q + 1);
+
+            if (isRoute(raw)) return withList(after, before, q !== -1);
+            if (isHighlight(raw)) return withList(null, raw, false);
+            if (before.includes('=')) return withList(raw, '', false);
+            if (after && (before === '' || splitAnchor || after.includes('='))) return withList(after, before, true);
+            if (splitAnchor && after === '' && before) return withList(after, before, true);
+            return withList(null, raw, false);
+        }
+
+        function isRoute(text) {
+            return /^!?\//.test(text);
+        }
+
+        function isHighlight(text) {
+            return text.includes(':~:');
+        }
+
+        function isPdf() {
+            return /\.pdf$/i.test(pathInput.value.trim());
+        }
+
+        function headKind(head) {
+            const text = head.value.trim();
+            if (!text) return 'Anchor or route';
+            if (isRoute(text)) return 'Route';
+            return isHighlight(text) ? 'Text link' : 'Anchor';
+        }
+
+        function fragmentKind(raw) {
+            if (raw === null) return 'none';
+            if (raw === '') return 'bare';
+            const parsed = parseFragment(raw);
+            if (!parsed.heads.length) return 'params';
+            if (isRoute(raw)) return 'route';
+            if (parsed.params.length || serializeList(sections.hash)) return 'mixed';
+            return isHighlight(raw) ? 'highlight' : 'anchor';
+        }
+
+        function serializeParam(p) {
+            const part = field => p.original && p[field] === p.original[field]
+                ? p.raw[field]
+                : encodeURIComponent(p[field].toWellFormed());
+            const bare = p.raw && !p.raw.hasEq && p.value === p.original.value;
+            return bare ? part('key') : `${part('key')}=${part('value')}`;
+        }
+
+        function isBlankNewParam(p) {
+            return !p.raw && p.key === '' && p.value === '';
+        }
+
+        function isActive(p) {
+            return !p.disabled && !isBlankNewParam(p);
+        }
+
+        function serializeList(list) {
+            const active = list.params.filter(isActive);
+            if (list.hadParams && active.every(p => p.gap)) return list.mark ? '' : null;
+            if (!active.length) return list.mark ? '' : null;
+            return active.map(serializeParam).join('&');
+        }
+
+        function headText(head) {
+            if (head.disabled) return '';
+            if (head.value === head.raw) return head.raw;
+            let text = head.value.trim();
+            if (!head.raw?.startsWith('#')) text = text.replace(/^#/, '');
+            const url = new URL('http://a');
+            url.hash = '#' + text;
+            return url.hash.slice(1);
+        }
+
+        function serializeFragment() {
+            const hash = sections.hash;
+            const head = hash.heads.find(h => headText(h));
+            const params = serializeList(hash);
+            if (head) {
+                const text = headText(head);
+                if (params) return text + (!text.includes('?') ? '?' : /[?&]$/.test(text) ? '' : '&') + params;
+                return text + (head.mark && head.value === head.raw ? '?' : '');
+            }
+            if (params) return (hash.lead ? '?' : '') + params;
+            return params;
+        }
+
+        function keepDisabled(oldItems, newItems) {
+            const text = p => 'key' in p ? serializeParam(p) : p.value;
+            oldItems.forEach((p, i) => {
+                if (!p.disabled || newItems.some(n => !n.disabled && text(n) === text(p))) return;
+                newItems.splice(Math.min(i, newItems.length), 0, p);
+            });
+            return newItems;
+        }
+
+        function snapshot() {
+            const { query, hash } = sections;
+            return { base: buildBase().url?.href, query: [...query.params], hash: [...hash.params], heads: [...hash.heads] };
+        }
+
+        function loadLists(query, hash, keepFrom) {
+            if (keepFrom) {
+                if (query) keepDisabled(keepFrom.query, query.params);
+                keepDisabled(keepFrom.hash, hash.params);
+                hash.heads = keepDisabled(keepFrom.heads, hash.heads);
+            }
+            if (query) Object.assign(sections.query, query);
+            Object.assign(sections.hash, hash);
+        }
+
+        function setBaseError(message) {
+            baseUrlError.textContent = message;
+            $('baseErrorRow').hidden = !message;
+        }
+
+        function rejectUrl(message) {
+            urlError.textContent = message;
+            outputGroup.classList.add('hidden');
+            currentUrl = '';
+        }
 
         function parseUrl() {
             const input = urlInput.value.trim();
 
             if (!input) {
-                params = [];
-                baseUrlInput.value = '';
-                render();
+                urlError.textContent = '';
+                loadLists(parseList(null), parseFragment(null), null);
+                schemeInput.value = 'https';
+                loginInput.value = '';
+                loginRow.hidden = true;
+                hostInput.value = '';
+                pathInput.value = '';
+                render({ sync: false });
                 return;
             }
 
+            let url;
             try {
-                const url = new URL(input);
-                baseUrlInput.value = `${url.origin}${url.pathname}`;
+                url = new URL(input);
+            } catch (e) {
+                rejectUrl('Not a valid URL. Start with http:// or https://');
+                return;
+            }
 
-                params = [];
-                for (const [key, value] of url.searchParams) {
-                    params.push({ key, value });
+            if (!['http:', 'https:'].includes(url.protocol)) {
+                rejectUrl('Only http and https URLs are supported. Start with http:// or https://');
+                return;
+            }
+
+            const cutAt = (text, mark) => {
+                const at = text.indexOf(mark);
+                return at === -1 ? [text, null] : [text.slice(0, at), text.slice(at + 1)];
+            };
+            const [withoutHash, hash] = cutAt(url.href, '#');
+            const [base, query] = cutAt(withoutHash, '?');
+
+            const before = typingBaseline || snapshot();
+            loadLists(parseList(query), parseFragment(hash), base === before.base ? before : null);
+
+            schemeInput.value = url.protocol.slice(0, -1);
+            loginInput.value = url.username + (url.password ? ':' + url.password : '');
+            loginRow.hidden = !loginInput.value;
+            hostInput.value = url.host;
+            pathInput.value = url.pathname;
+            render({ sync: false });
+        }
+
+        function addHead() {
+            const hash = sections.hash;
+            hash.mark = false;
+            hash.heads.push({ value: '', raw: null, mark: false });
+            render();
+            hash.el.querySelector('.head-row:nth-last-child(1 of .head-row) [data-field="prefix"]').focus();
+        }
+
+        function addParam(name) {
+            const section = sections[name];
+            if (name === 'hash') resplitFragment(true);
+            section.mark = false;
+            section.params.push({ key: '', value: '' });
+            render();
+            const keys = section.el.querySelectorAll('input[data-field="key"]');
+            keys[keys.length - 1].focus();
+        }
+
+        function removeItem(name, list, item) {
+            const section = sections[name];
+            const rows = `${list === section.params ? '.param-row' : '.head-row'} .btn-remove`;
+            const index = [...section.el.querySelectorAll(rows)].indexOf(document.activeElement);
+            list.splice(list.indexOf(item), 1);
+            if (!section.params.some(p => !p.gap)) section.params = [];
+            render();
+            const buttons = section.el.querySelectorAll(rows);
+            (buttons[Math.min(Math.max(index, 0), buttons.length - 1)]
+                || ['.add-param', '.add-to-query', 'button'].map(s => section.addLine.querySelector(s)).find(Boolean))?.focus();
+        }
+
+        function removeMark(name) {
+            sections[name].mark = false;
+            render();
+            sections[name].addLine.querySelector('button').focus();
+        }
+
+        function resplitFragment(splitAnchor = false) {
+            const parsed = parseFragment(serializeFragment(), splitAnchor);
+            if (rowsDiffer(parsed)) loadLists(null, parsed, snapshot());
+        }
+
+        function rowsDiffer(parsed) {
+            const { heads, params } = sections.hash;
+            const count = list => list.filter(p => isActive(p) && !p.gap).length;
+            return heads.filter(h => headText(h)).length !== parsed.heads.length || count(params) !== count(parsed.params);
+        }
+
+        function moveParamsToQuery() {
+            resplitFragment(true);
+            const { query, hash } = sections;
+            const moved = hash.params.filter(p => !p.gap).map(p => {
+                const raw = serializeParam(p).replace(/#/g, '%23');
+                return isBlankNewParam(p) ? p : { ...parseParam(new URL('http://a/?' + raw).search.slice(1)), disabled: p.disabled };
+            });
+            query.params.push(...moved);
+            query.mark = false;
+            Object.assign(hash, emptyList(), { lead: false });
+            render();
+            hash.addLine.querySelector('button').focus();
+        }
+
+        function makeRoute() {
+            const head = sections.hash.heads.find(h => headText(h));
+            head.value = '/' + head.value.trim().replace(/^#/, '');
+            render();
+            sections.hash.el.querySelector('.head-row:not(.disabled) [data-field="prefix"]')?.focus();
+        }
+
+        function createInput(item, field, label, placeholder) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = item[field];
+            input.placeholder = placeholder;
+            input.setAttribute('aria-label', label);
+            input.spellcheck = false;
+            input.autocapitalize = 'off';
+            input.addEventListener('input', () => {
+                item[field] = input.value;
+                item.gap = false;
+                updateOutput();
+            });
+            return input;
+        }
+
+        function createRow(name, list, item, label, fields) {
+            const row = document.createElement('tr');
+            row.className = 'item-row';
+            row.classList.toggle('disabled', !!item.disabled);
+
+            const toggle = document.createElement('input');
+            toggle.type = 'checkbox';
+            toggle.className = 'param-toggle';
+            toggle.checked = !item.disabled;
+            toggle.title = 'Include in URL';
+            toggle.setAttribute('aria-label', `Include ${label} in URL`);
+            toggle.addEventListener('change', () => {
+                item.disabled = !toggle.checked;
+                row.classList.toggle('disabled', item.disabled);
+                if (toggle.checked && list === sections.hash.heads) turnOffOtherHeads(item);
+                updateOutput();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'btn-remove';
+            removeBtn.textContent = '×';
+            removeBtn.title = 'Remove';
+            removeBtn.setAttribute('aria-label', `Remove ${label}`);
+            removeBtn.addEventListener('click', () => removeItem(name, list, item));
+
+            for (const content of [toggle, ...fields, removeBtn]) {
+                const cell = document.createElement('td');
+                if (fields.length === 1 && content === fields[0]) {
+                    cell.colSpan = 2;
+                    cell.className = 'wide';
                 }
-
-                render();
-            } catch (e) {
-                // Invalid URL, ignore
+                cell.appendChild(content);
+                row.appendChild(cell);
             }
+            return row;
         }
 
-        function addParam(key = '', value = '') {
-            params.push({ key, value });
-            render();
+        function turnOffOtherHeads(item) {
+            const rows = sections.hash.el.querySelectorAll('.head-row');
+            sections.hash.heads.forEach((head, i) => {
+                if (head === item) return;
+                head.disabled = true;
+                rows[i].classList.add('disabled');
+                rows[i].querySelector('.param-toggle').checked = false;
+            });
         }
 
-        function removeParam(index) {
-            params.splice(index, 1);
-            render();
+        function renderSection(name) {
+            const { el, params, heads = [], addRow } = sections[name];
+            el.querySelectorAll('.item-row').forEach(row => row.remove());
+
+            for (const head of heads) {
+                const input = createInput(head, 'value', 'Anchor or route', params.length ? '/route' : 'section-id or /route');
+                input.dataset.field = 'prefix';
+                const kind = document.createElement('span');
+                kind.className = 'part-name head-kind';
+                const row = createRow(name, heads, head, 'anchor or route', [kind, input]);
+                row.classList.add('head-row');
+                addRow.before(row);
+            }
+
+            params.filter(p => !p.gap).forEach((param, i) => {
+                const label = `${name === 'query' ? 'query' : 'fragment'} parameter ${i + 1}`;
+                const fields = ['key', 'value'].map(field => {
+                    const input = createInput(param, field, `${label} ${field}`, field);
+                    input.dataset.field = field;
+                    return input;
+                });
+                const row = createRow(name, params, param, label, fields);
+                row.classList.add('param-row');
+                addRow.before(row);
+            });
         }
 
-        function updateParam(index, field, value) {
-            params[index][field] = value;
-            updateOutput();
+        function render({ sync = true } = {}) {
+            renderSection('query');
+            renderSection('hash');
+            updateOutput({ sync });
         }
 
-        function render() {
-            if (params.length === 0) {
-                paramsTable.style.display = 'none';
-                emptyState.style.display = 'block';
+        function refreshLabels() {
+            for (const name of ['query', 'hash']) {
+                const section = name === 'query' ? 'query' : 'fragment';
+                sections[name].el.querySelectorAll('.param-row').forEach((row, i) => {
+                    const key = row.querySelector('[data-field="key"]').value.trim();
+                    const label = key ? `${section} parameter “${key}”` : `${section} parameter ${i + 1}`;
+                    row.querySelector('.param-toggle').setAttribute('aria-label', `Include ${label} in URL`);
+                    row.querySelector('.btn-remove').setAttribute('aria-label', `Remove ${label}`);
+                    row.querySelector('[data-field="value"]').setAttribute('aria-label', `Value of ${label}`);
+                });
+            }
+            sections.hash.el.querySelectorAll('.head-row').forEach((row, i) => {
+                const kind = headKind(sections.hash.heads[i]);
+                row.querySelector('.head-kind').textContent = kind;
+                row.querySelector('[data-field="prefix"]').setAttribute('aria-label', kind);
+                row.querySelector('.param-toggle').setAttribute('aria-label', `Include ${kind.toLowerCase()} in URL`);
+                row.querySelector('.btn-remove').setAttribute('aria-label', `Remove ${kind.toLowerCase()}`);
+            });
+        }
+
+        function fillAddLine(line, parts, warn = false) {
+            const signature = JSON.stringify([parts.map(p => [p.text, p.className]), warn]);
+            if (line.dataset.signature === signature) return;
+            line.dataset.signature = signature;
+            line.classList.toggle('warn', warn);
+            line.replaceChildren(...parts.map(({ text, className, label, action }) => {
+                const el = document.createElement(action ? 'button' : 'span');
+                el.textContent = text;
+                el.className = action ? `btn-quiet ${className}` : 'text';
+                if (label) el.setAttribute('aria-label', label);
+                if (action) el.addEventListener('click', action);
+                return el;
+            }));
+        }
+
+        function updateAddLines() {
+            const { query, hash } = sections;
+            const raw = serializeFragment();
+            const kind = fragmentKind(raw);
+
+            const addTo = name => ({ text: '+ Parameter', className: 'add-param', label: `Add ${name === 'query' ? 'query' : 'fragment'} parameter`, action: () => addParam(name) });
+            const dropMark = (name, mark) => ({ text: `Remove empty ${mark}`, className: 'drop-mark', action: () => removeMark(name) });
+            const toQuery = { text: '+ Parameter in query', className: 'btn-outline add-to-query', action: () => addParam('query') };
+
+            fillAddLine(query.addLine, [addTo('query'), ...(query.mark && serializeList(query) === '' ? [dropMark('query', '?')] : [])]);
+
+            const pdf = isPdf();
+            $('hashHint').textContent = {
+                none: 'Stays in the browser. An anchor is read by the browser; parameters and routes by the site’s JavaScript.',
+                bare: 'Empty: the browser scrolls to the top of the page.',
+                anchor: 'Anchor, read by the browser: it scrolls to the element with this ID.',
+                highlight: 'Text link, read by the browser: it scrolls to this text and highlights it.',
+                params: pdf
+                    ? 'Read by the browser’s PDF viewer, e.g. page=5 opens page 5.'
+                    : 'Parameters, read by the site’s JavaScript if it supports them.',
+                route: 'Route, read by the site’s JavaScript: it picks a screen to show.',
+                mixed: 'Won’t scroll, and only useful if the site’s JavaScript reads it.',
+            }[kind];
+
+            const offHead = hash.heads.find(h => h.disabled && h.value.trim() && !isRoute(h.value.trim()));
+            const shown = kind === 'none' && offHead ? (isHighlight(offHead.value) ? 'highlight' : 'anchor') : kind;
+            const activeHead = hash.heads.find(h => headText(h));
+
+            let parts;
+            if (shown === 'anchor') {
+                parts = [
+                    { text: 'A URL has one fragment, so a parameter here would stop the scrolling.' },
+                    toQuery,
+                    { text: 'Add here anyway', className: 'add-anyway', action: () => addParam('hash') },
+                ];
+            } else if (shown === 'highlight') {
+                parts = [{ text: 'A parameter here would change the text it looks for.' }, toQuery];
+            } else if (shown === 'mixed') {
+                const routable = activeHead && !isHighlight(activeHead.value);
+                parts = [
+                    { text: `The browser looks for an ID named “${raw}”.` },
+                    { text: 'Move parameters to query', className: 'btn-outline move-to-query', action: moveParamsToQuery },
+                    ...(routable ? [{ text: 'Make it a route', className: 'make-route', label: 'Make it a route by starting it with /', action: makeRoute }] : []),
+                    addTo('hash'),
+                ];
             } else {
-                paramsTable.style.display = 'table';
-                emptyState.style.display = 'none';
+                parts = [addTo('hash')];
+                if (!hash.heads.length && !(pdf && kind === 'params')) {
+                    const route = kind === 'params';
+                    parts.unshift({ text: route ? '+ Route' : '+ Anchor or route', className: 'add-head', action: addHead });
+                }
+                if (kind === 'params') parts.reverse();
+                if (kind === 'bare') parts.push(dropMark('hash', '#'));
             }
 
-            paramsBody.innerHTML = '';
-
-            params.forEach((param, index) => {
-                const row = document.createElement('tr');
-
-                row.innerHTML = `
-                    <td>
-                        <input type="text"
-                               value="${escapeHtml(param.key)}"
-                               placeholder="key"
-                               data-index="${index}"
-                               data-field="key">
-                    </td>
-                    <td>
-                        <input type="text"
-                               value="${escapeHtml(param.value)}"
-                               placeholder="value"
-                               data-index="${index}"
-                               data-field="value">
-                    </td>
-                    <td>
-                        <button class="btn-remove" data-index="${index}">×</button>
-                    </td>
-                `;
-
-                paramsBody.appendChild(row);
-            });
-
-            // Add event listeners
-            paramsBody.querySelectorAll('input').forEach(input => {
-                input.addEventListener('input', (e) => {
-                    const index = parseInt(e.target.dataset.index);
-                    const field = e.target.dataset.field;
-                    updateParam(index, field, e.target.value);
+            if (raw && rowsDiffer(parseFragment(raw))) {
+                parts.push({
+                    text: kind === 'anchor' ? 'Show as anchor' : kind === 'highlight' ? 'Show as text link' : 'Split into rows',
+                    className: 'resplit',
+                    action: () => {
+                        resplitFragment();
+                        render();
+                        hash.el.querySelector('.item-row input[type="text"]').focus();
+                    },
                 });
-            });
-
-            paramsBody.querySelectorAll('.btn-remove').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const index = parseInt(e.target.dataset.index);
-                    removeParam(index);
-                });
-            });
-
-            updateOutput();
+            }
+            fillAddLine(hash.addLine, parts, shown === 'mixed');
+            refreshLabels();
         }
 
-        function updateOutput() {
-            const baseUrl = baseUrlInput.value.trim();
+        function updateOutput({ sync = true } = {}) {
+            updateAddLines();
 
-            if (!baseUrl) {
-                outputGroup.classList.add('hidden');
-                currentUrl = '';
+            const { url, error } = buildBase();
+            if (!url) {
+                showOutputUnavailable(error);
                 return;
             }
+            setBaseError('');
 
-            try {
-                const url = new URL(baseUrl);
+            const query = serializeList(sections.query);
+            const fragment = serializeFragment();
+            currentUrl = new URL(url.href + (query === null ? '' : '?' + query) + (fragment === null ? '' : '#' + fragment)).href;
 
-                params.forEach(param => {
-                    if (param.key) {
-                        url.searchParams.append(param.key, param.value);
-                    }
-                });
+            outputUrl.replaceChildren();
+            const link = document.createElement('a');
+            link.href = currentUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = currentUrl;
+            outputUrl.appendChild(link);
+            outputGroup.classList.remove('hidden');
 
-                currentUrl = url.toString();
-                outputUrl.innerHTML = `<a href="${escapeHtml(currentUrl)}" target="_blank">${escapeHtml(currentUrl)}</a>`;
-                outputGroup.classList.remove('hidden');
-            } catch (e) {
-                outputGroup.classList.add('hidden');
-                currentUrl = '';
+            if (sync) {
+                urlInput.value = currentUrl;
             }
+            urlError.textContent = '';
+        }
+
+        function decodeComponent(text) {
+            try {
+                return decodeURIComponent(text.replace(/\+/g, ' '));
+            } catch (e) {
+                return text;
+            }
+        }
+
+        function showOutputUnavailable(message) {
+            setBaseError(message);
+            outputGroup.classList.add('hidden');
+            currentUrl = '';
+            urlError.textContent = urlInput.value.trim()
+                ? 'Out of date until the Base URL section below is fixed.'
+                : '';
+        }
+
+        function buildBase() {
+            const host = hostInput.value.trim();
+            const path = pathInput.value.trim();
+
+            if (!host) {
+                return { error: path || urlInput.value.trim() ? 'Enter a host, e.g. example.com' : '' };
+            }
+            if (/[\s/\\?#@]/.test(host)) {
+                return { error: 'Host should be only a name and optional port, e.g. example.com:8080' };
+            }
+            if (/[?#]/.test(path)) {
+                return { error: 'Leave ? and # out of the path. Use the Query and Fragment sections below.' };
+            }
+
+            let url;
+            try {
+                url = new URL(`${schemeInput.value}://${host}`);
+            } catch (e) {
+                return { error: 'Not a valid host.' };
+            }
+
+            const login = loginInput.value;
+            const colon = login.indexOf(':');
+            url.username = colon === -1 ? login : login.slice(0, colon);
+            url.password = colon === -1 ? '' : login.slice(colon + 1);
+            url.pathname = path;
+            return { url };
+        }
+
+        function setCopyState(className, text) {
+            clearTimeout(copyResetTimer);
+            copyBtn.classList.remove('copied', 'failed');
+            if (className) copyBtn.classList.add(className);
+            copyBtn.title = text;
+            copyBtn.setAttribute('aria-label', text);
+        }
+
+        function flashCopyButton(text, className) {
+            setCopyState(className, text);
+            copyResetTimer = setTimeout(() => setCopyState(null, 'Copy'), 2000);
         }
 
         async function copyToClipboard() {
@@ -369,22 +1087,11 @@
 
             try {
                 await navigator.clipboard.writeText(currentUrl);
-                copyBtn.textContent = 'Copied!';
-                copyBtn.classList.add('copied');
-
-                setTimeout(() => {
-                    copyBtn.textContent = 'Copy';
-                    copyBtn.classList.remove('copied');
-                }, 2000);
+                flashCopyButton('Copied!', 'copied');
             } catch (e) {
                 console.error('Failed to copy:', e);
+                flashCopyButton('Copy failed', 'failed');
             }
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
         }
 
         // Initialize
