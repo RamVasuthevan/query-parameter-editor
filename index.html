@@ -558,7 +558,7 @@
                     <p><strong id="exampleTitle"></strong> <span id="exampleJob"></span></p>
                     <p><span class="try-tag">Try this</span><span id="exampleTry"></span></p>
                 </div>
-                <button class="btn-remove" id="exampleClose" title="Clear example" aria-label="Clear example notes">×</button>
+                <button class="btn-remove" id="exampleClose" title="Clear example (Esc)" aria-label="Clear example">×</button>
             </div>
         </div>
 
@@ -767,7 +767,7 @@
             chip.textContent = example.title;
             chip.title = example.job;
             chip.setAttribute('aria-pressed', 'false');
-            chip.addEventListener('click', () => showExample(example));
+            chip.addEventListener('click', () => activeExample === example ? removeExample() : showExample(example));
             const item = document.createElement('li');
             item.appendChild(chip);
             $('examplesList').appendChild(item);
@@ -797,10 +797,18 @@
             annotateExample();
         }
 
-        $('exampleClose').addEventListener('click', () => {
+        function removeExample() {
             const chip = exampleChips[EXAMPLES.indexOf(activeExample)];
             clearExample();
+            urlInput.value = '';
+            parseUrl();
             chip?.focus();
+        }
+
+        $('exampleClose').addEventListener('click', removeExample);
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !activeExample || event.target.matches('input, select, textarea')) return;
+            removeExample();
         });
 
         function mentions(text, word, flags = '') {

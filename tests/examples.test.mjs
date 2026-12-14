@@ -120,12 +120,36 @@ describe('the example chips', () => {
         assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#hashSection .example-note-row')].map(row => row.classList.contains('off'))), [false, true]);
     });
 
-    it('the clear button clears the notes and returns focus to the chip', async () => {
+    const isCleared = () => page.evaluate(() => ({
+        url: document.getElementById('urlInput').value,
+        rows: document.querySelectorAll('.param-row, .head-row').length,
+        notes: document.querySelectorAll('.example-note-row').length,
+        strip: !document.getElementById('exampleStrip').hidden,
+        pressed: document.querySelectorAll('.example-chip[aria-pressed=true]').length,
+    }));
+    const CLEARED = { url: '', rows: 0, notes: 0, strip: false, pressed: 0 };
+
+    it('the clear button removes the example and returns focus to its chip', async () => {
         await pickExample('Open a PDF at a page');
         await page.click('#exampleClose');
-        assert.ok(!(await stripIsVisible()));
-        assert.equal(await noteCount(), 0);
+        assert.deepEqual(await isCleared(), CLEARED);
         assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Open a PDF at a page');
+    });
+
+    it('clicking the chosen chip again removes the example', async () => {
+        await pickExample('Clean up a shared link');
+        await page.click('.example-chip[aria-pressed=true]');
+        assert.deepEqual(await isCleared(), CLEARED);
+    });
+
+    it('Escape removes the example, but not while typing in a field', async () => {
+        await pickExample('Tag a campaign link');
+        await page.click(query.key);
+        await page.press('Escape');
+        assert.ok(await stripIsVisible());
+        await page.evaluate(() => document.querySelector('.example-chip[aria-pressed=true]').focus());
+        await page.press('Escape');
+        assert.deepEqual(await isCleared(), CLEARED);
     });
 
     it('fits a 375px phone without sideways scrolling', async () => {
