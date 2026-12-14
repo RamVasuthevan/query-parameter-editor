@@ -73,41 +73,41 @@ it('remove one fragment parameter', async () => {
 });
 
 it('build a fragment parameter from nothing', async () => {
-    await start(page, 'https://e.com/');
+    await start(page, 'https://example.com/');
     await page.click(fragment.addParameter);
     await typePair('company', 'A');
-    await expectUrl(page, 'https://e.com/#company=A');
+    await expectUrl(page, 'https://example.com/#company=A');
 });
 
 it('change a route and keep its parameter', async () => {
-    await start(page, 'https://e.com/#/jobs?company=A');
+    await start(page, 'https://example.com/#/jobs?company=A');
     await page.fill(fragment.headField, '/saved');
-    await expectUrl(page, 'https://e.com/#/saved?company=A');
+    await expectUrl(page, 'https://example.com/#/saved?company=A');
 });
 
 it('build a route and parameter from nothing', async () => {
-    await start(page, 'https://e.com/');
+    await start(page, 'https://example.com/');
     await page.click(fragment.addHead);
     await page.type('/jobs');
     await page.click(fragment.addParameter);
     await typePair('company', 'A');
-    await expectUrl(page, 'https://e.com/#/jobs?company=A');
+    await expectUrl(page, 'https://example.com/#/jobs?company=A');
 });
 
 it('edit a parameter after an anchor', async () => {
-    await start(page, 'https://e.com/#header?key=value');
+    await start(page, 'https://example.com/#header?key=value');
     await page.fill(fragment.value, '2');
-    await expectUrl(page, 'https://e.com/#header?key=2');
+    await expectUrl(page, 'https://example.com/#header?key=2');
 });
 
 it('change #page=5 to page 6', async () => {
-    await start(page, 'https://e.com/a.pdf#page=5');
+    await start(page, 'https://example.com/a.pdf#page=5');
     await page.fill(fragment.value, '6');
-    await expectUrl(page, 'https://e.com/a.pdf#page=6');
+    await expectUrl(page, 'https://example.com/a.pdf#page=6');
 });
 
 it('change the text of a text link', async () => {
-    await start(page, 'https://e.com/#:~:text=hello');
+    await start(page, 'https://example.com/#:~:text=hello');
     await page.fill(fragment.headField, ':~:text=goodbye');
-    await expectUrl(page, 'https://e.com/#:~:text=goodbye');
+    await expectUrl(page, 'https://example.com/#:~:text=goodbye');
 });
