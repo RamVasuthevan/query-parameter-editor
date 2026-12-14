@@ -344,141 +344,171 @@
             min-width: 0;
         }
 
-        .url-label-row {
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .examples-bar {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 8px;
+            align-items: baseline;
+            gap: 6px 10px;
+            margin-top: 10px;
         }
 
-        .url-label-row label {
-            margin-bottom: 0;
-        }
-
-        .examples {
-            position: relative;
-        }
-
-        .examples summary {
-            display: inline-block;
-            padding: 5px 10px;
-            border: 1px solid #b8cbe0;
-            border-radius: 4px;
-            background: white;
-            color: #0062cc;
+        .examples-bar-label {
+            flex: none;
+            color: #666;
             font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
+        }
+
+        .example-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-width: 0;
             list-style: none;
         }
 
-        .examples summary::-webkit-details-marker {
+        .example-chip {
+            padding: 4px 11px;
+            border: 1px solid #c9d7e8;
+            border-radius: 999px;
+            background: white;
+            color: #0062cc;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .example-chip:hover {
+            border-color: #9fbde0;
+            background: #eaf3ff;
+        }
+
+        .example-chip[aria-pressed="true"] {
+            border-color: #0062cc;
+            background: #0062cc;
+            color: white;
+        }
+
+        .example-strip {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 7px 6px 7px 12px;
+            border: 1px solid #f0dc9e;
+            border-left: 3px solid #e0a800;
+            border-radius: 6px;
+            background: #fffbeb;
+            color: #444;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .example-strip[hidden] {
             display: none;
         }
 
-        .examples summary:hover,
-        .examples[open] summary {
-            background: #eaf3ff;
+        .example-strip-text {
+            flex: 1;
+            min-width: 0;
         }
 
-        .examples-list {
-            position: absolute;
-            top: calc(100% + 4px);
-            right: 0;
-            z-index: 10;
-            width: min(380px, calc(100vw - 40px));
-            padding: 4px;
-            border: 1px solid #dee2e6;
-            border-radius: 6px;
-            background: white;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-            list-style: none;
+        .example-strip strong {
+            margin-right: 4px;
+            color: #222;
         }
 
-        .example-option {
-            display: block;
-            width: 100%;
-            padding: 8px 10px;
-            background: none;
-            color: #333;
-            font-weight: 400;
-            text-align: left;
+        .try-tag {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 0 6px;
+            border-radius: 3px;
+            background: #f7df8f;
+            color: #5c4300;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            vertical-align: 1px;
         }
 
-        .example-option:hover,
-        .example-option:focus-visible {
-            background: #eaf3ff;
+        .example-strip .btn-remove {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            color: #7a6526;
         }
 
-        .example-option strong {
-            display: block;
-            font-size: 14px;
+        .example-strip .btn-remove:hover {
+            background: #f9edc4;
         }
 
-        .example-option span {
-            color: #666;
+        .url-table tr.example-target > td {
+            background: #fff6d6;
+        }
+
+        .url-table tr.example-target > td:first-child {
+            box-shadow: inset 3px 0 #e0a800;
+        }
+
+        .btn-quiet.example-target {
+            background: #fff6d6;
+            box-shadow: inset 0 0 0 1px #e0a800;
+        }
+
+        .url-table td.example-note {
+            padding: 0 4px 8px;
+            color: #6b7280;
             font-size: 12px;
-        }
-
-        .example-card {
-            margin-top: 10px;
-            padding: 12px 14px;
-            border: 1px solid #cfe0f5;
-            border-radius: 6px;
-            background: #f4f9ff;
-            color: #333;
-            font-size: 14px;
             line-height: 1.45;
-        }
-
-        .example-card-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .example-card h2 {
-            font-size: 15px;
-        }
-
-        .example-card p {
-            margin-top: 6px;
-        }
-
-        .example-card details {
-            margin-top: 8px;
-        }
-
-        .example-card details summary {
-            color: #0062cc;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .example-card dl {
-            display: grid;
-            grid-template-columns: max-content 1fr;
-            gap: 4px 12px;
-            margin-top: 6px;
-            font-size: 13px;
-        }
-
-        .example-card dt {
-            font-family: monospace;
             overflow-wrap: anywhere;
         }
 
+        .example-note p + p {
+            margin-top: 2px;
+        }
+
+        .example-note code {
+            padding: 0 4px;
+            border-radius: 3px;
+            background: #eceff3;
+            color: #3d4450;
+            font-size: 11.5px;
+        }
+
+        .example-note-row.off .example-note {
+            opacity: 0.55;
+        }
+
+        .example-note-row.orphan .example-note {
+            padding-top: 4px;
+        }
         @media (max-width: 600px) {
-            .example-card dl {
-                grid-template-columns: 1fr;
+            .examples-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
             }
 
-            .example-card dd {
-                margin-bottom: 4px;
+            .example-chips {
+                flex-wrap: nowrap;
+                margin: 0 -10px;
+                padding: 4px 10px;
+                overflow-x: auto;
+                scroll-padding: 0 10px;
+                scrollbar-width: none;
+                mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 28px), transparent);
             }
 
+            .example-chip {
+                padding: 7px 12px;
+            }
             body {
                 padding: 8px;
             }
@@ -516,27 +546,20 @@
         <h1>URL Query Parameter Editor</h1>
 
         <div class="input-group">
-            <div class="url-label-row">
-                <label for="urlInput">URL:</label>
-                <details class="examples" id="examplesMenu">
-                    <summary>Show me an example</summary>
-                    <ul class="examples-list" id="examplesList"></ul>
-                </details>
-            </div>
+            <label for="urlInput">URL:</label>
             <input type="text" id="urlInput" placeholder="Paste a URL to edit its parameters…">
             <div class="error" id="urlError"></div>
-            <section class="example-card" id="exampleCard" aria-labelledby="exampleTitle" hidden>
-                <div class="example-card-head">
-                    <h2 id="exampleTitle"></h2>
-                    <button class="btn-remove" id="exampleClose" title="Close" aria-label="Close example">×</button>
+            <div class="examples-bar">
+                <span class="examples-bar-label" id="examplesLabel">Try an example:</span>
+                <ul class="example-chips" id="examplesList" aria-labelledby="examplesLabel"></ul>
+            </div>
+            <div class="example-strip" id="exampleStrip" role="region" aria-label="Example" aria-live="polite" hidden>
+                <div class="example-strip-text">
+                    <p><strong id="exampleTitle"></strong> <span id="exampleJob"></span></p>
+                    <p><span class="try-tag">Try this</span><span id="exampleTry"></span></p>
                 </div>
-                <p id="exampleJob"></p>
-                <p><strong>Try this:</strong> <span id="exampleTry"></span></p>
-                <details>
-                    <summary>What the parameters mean</summary>
-                    <dl id="exampleParams"></dl>
-                </details>
-            </section>
+                <button class="btn-remove" id="exampleClose" title="Clear example" aria-label="Clear example notes">×</button>
+            </div>
         </div>
 
         <table class="url-table">
@@ -652,14 +675,13 @@
         const EXAMPLES = [
             {
                 title: 'Clean up a shared link',
-                job: 'Remove campaign tags and ad click IDs before sending a link to a friend.',
-                url: 'https://www.google.com/maps/search/?api=1&query=CN+Tower%2C+Toronto&utm_source=newsletter&utm_medium=email&utm_campaign=dec_digest&fbclid=IwAR0abc123',
-                tryThis: 'Untick On for the three utm_ rows and fbclid, keep api and query, then Copy and open the link. Tracking tags are usually safe to drop, but not always.',
+                job: 'Remove campaign tags before sending a link to a friend.',
+                url: 'https://www.google.com/maps/search/?api=1&query=CN+Tower%2C+Toronto&utm_source=newsletter&utm_medium=email&utm_campaign=dec_digest',
+                tryThis: 'Untick On for the three utm_ rows, then Copy and open the link. Tracking tags are usually safe to drop, but not always.',
                 parameters: [
                     ['api', 'Tells Google Maps this is a Maps URL. Always 1. Keep it.'],
                     ['query', 'What to search for on the map. Keep it.'],
                     ['utm_source, utm_medium, utm_campaign', 'Google Analytics campaign tags: where the visit came from (newsletter), the medium (email) and the campaign.'],
-                    ['fbclid', 'Meta click ID, added when someone clicks an ad on Facebook or Instagram. This one is made up.'],
                 ],
             },
             {
@@ -721,72 +743,162 @@
                 ],
             },
             {
-                title: 'Read a signed download link',
-                job: 'Work out when a temporary Amazon S3 download link expires, without breaking it.',
-                url: 'https://examplebucket.s3.amazonaws.com/report.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20261214%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261214T120000Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-                tryThis: 'Read X-Amz-Date (12:00 UTC, 14 Dec 2026) and add X-Amz-Expires (300 seconds): the link stopped working at 12:05 UTC. Change nothing before you Copy, because editing any value breaks the signature.',
+                title: 'Keep a + in a search',
+                job: 'Edit a Wikipedia search link without breaking characters that must stay encoded.',
+                url: 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&fulltext=1&ns0=1',
+                tryThis: 'Untick ns0, then Copy and open the link. The search row is copied back exactly as C%2B%2B+templates, so Wikipedia still searches for C++ templates. With a bare +, each + would be a space.',
                 parameters: [
-                    ['X-Amz-Algorithm', 'How the link was signed.'],
-                    ['X-Amz-Credential', 'Access key ID, date, region and service. Shown decoded, copied back exactly.'],
-                    ['X-Amz-Date', 'When the link was signed, as YYYYMMDDTHHMMSSZ in UTC.'],
-                    ['X-Amz-Expires', 'Seconds the link stays valid after X-Amz-Date, up to 604800 (7 days).'],
-                    ['X-Amz-SignedHeaders', 'Headers covered by the signature.'],
-                    ['X-Amz-Signature', 'The signature. Changing any signed part makes S3 reject the link.'],
+                    ['search', 'What to search for. %2B is an encoded +, and a bare + means a space.'],
+                    ['title', 'The page that runs the search, Special:Search. %3A is an encoded colon.'],
+                    ['fulltext', 'Always show the list of results, even when a page has exactly this title.'],
+                    ['ns0', 'Search articles (namespace 0). Other ns parameters add other namespaces, such as talk pages.'],
                 ],
             },
         ];
 
-        const examplesMenu = $('examplesMenu');
-        const exampleCard = $('exampleCard');
+        const exampleStrip = $('exampleStrip');
+        const exampleChips = [];
+        let activeExample = null;
 
         for (const example of EXAMPLES) {
-            const option = document.createElement('button');
-            option.type = 'button';
-            option.className = 'example-option';
-            const title = document.createElement('strong');
-            title.textContent = example.title;
-            const job = document.createElement('span');
-            job.textContent = example.job;
-            option.append(title, job);
-            option.addEventListener('click', () => showExample(example));
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'example-chip';
+            chip.textContent = example.title;
+            chip.title = example.job;
+            chip.setAttribute('aria-pressed', 'false');
+            chip.addEventListener('click', () => showExample(example));
             const item = document.createElement('li');
-            item.appendChild(option);
+            item.appendChild(chip);
             $('examplesList').appendChild(item);
+            exampleChips.push(chip);
+        }
+
+        function setActiveExample(example) {
+            activeExample = example;
+            EXAMPLES.forEach((e, i) => exampleChips[i].setAttribute('aria-pressed', String(e === example)));
+            exampleStrip.hidden = !example;
+            if (example) {
+                $('exampleTitle').textContent = example.title;
+                $('exampleJob').textContent = example.job;
+                $('exampleTry').textContent = example.tryThis;
+            }
         }
 
         function showExample(example) {
-            examplesMenu.open = false;
             urlInput.value = example.url;
+            activeExample = example;
             parseUrl();
-            $('exampleTitle').textContent = example.title;
-            $('exampleJob').textContent = example.job;
-            $('exampleTry').textContent = example.tryThis;
-            $('exampleParams').replaceChildren(...example.parameters.flatMap(([name, meaning]) => {
-                const term = document.createElement('dt');
-                term.textContent = name;
-                const description = document.createElement('dd');
-                description.textContent = meaning;
-                return [term, description];
-            }));
-            exampleCard.hidden = false;
-            examplesMenu.querySelector('summary').focus();
+            setActiveExample(example);
+        }
+
+        function clearExample() {
+            setActiveExample(null);
+            annotateExample();
         }
 
         $('exampleClose').addEventListener('click', () => {
-            exampleCard.hidden = true;
-            examplesMenu.querySelector('summary').focus();
-        });
-        examplesMenu.addEventListener('keydown', event => {
-            if (event.key !== 'Escape' || !examplesMenu.open) return;
-            examplesMenu.open = false;
-            examplesMenu.querySelector('summary').focus();
-        });
-        document.addEventListener('click', event => {
-            if (!examplesMenu.contains(event.target)) examplesMenu.open = false;
+            const chip = exampleChips[EXAMPLES.indexOf(activeExample)];
+            clearExample();
+            chip?.focus();
         });
 
+        function mentions(text, word, flags = '') {
+            const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`, flags).test(text);
+        }
+
+        function exampleNoteCell(items, target) {
+            const cell = document.createElement('td');
+            cell.colSpan = 2;
+            cell.className = 'example-note';
+            cell.id = `example-note-${annotateExample.count++}`;
+            if (target) {
+                const flag = document.createElement('span');
+                flag.className = 'visually-hidden';
+                flag.textContent = 'Used in Try this. ';
+                cell.appendChild(flag);
+            }
+            for (const { name, meaning, prefix } of items) {
+                const line = document.createElement('p');
+                const code = document.createElement('code');
+                code.textContent = name;
+                if (prefix === 'same') line.append('Same as ', code, ' above.');
+                else if (prefix === 'missing') line.append(code, ` isn’t in this URL yet. ${meaning}`);
+                else if (prefix) line.append(code, ' ', meaning);
+                else line.append(meaning);
+                cell.appendChild(line);
+            }
+            return cell;
+        }
+
+        function addExampleNote(before, items, { target = false, className = '' } = {}) {
+            const row = document.createElement('tr');
+            row.className = `example-note-row ${className}`.trim();
+            row.classList.toggle('example-target', target);
+            const cell = exampleNoteCell(items, target);
+            row.append(document.createElement('td'), cell, document.createElement('td'));
+            before(row);
+            return cell.id;
+        }
+
+        function annotateExample() {
+            annotateExample.count ??= 0;
+            document.querySelectorAll('.example-note-row').forEach(row => row.remove());
+            document.querySelectorAll('.example-target').forEach(el => el.classList.remove('example-target'));
+            document.querySelectorAll('[aria-describedby^="example-note-"]').forEach(el => el.removeAttribute('aria-describedby'));
+            if (!activeExample) return;
+
+            const step = activeExample.tryThis;
+            const notes = activeExample.parameters.flatMap(([names, meaning]) => {
+                const list = names.split(',').map(name => name.trim());
+                const group = list.length > 1 ? { first: null } : null;
+                return list.map(name => ({ name, meaning, group, used: false }));
+            });
+            const prefixes = [...step.matchAll(/(?<![\w-])([\w-]+_)(?![\w-])/g)].map(m => m[1]);
+            const named = key => key && (mentions(step, key) || prefixes.some(p => key.startsWith(p)));
+
+            const annotate = (row, matched, target, prefix) => {
+                row.classList.toggle('example-target', target);
+                if (!matched.length) return;
+                matched.forEach(n => n.used = true);
+                const items = matched.map(n => {
+                    if (n.group && n.group.first && n.group.first !== n.name) return { ...n, name: n.group.first, prefix: 'same' };
+                    if (n.group) n.group.first = n.name;
+                    return { ...n, prefix: prefix(n) };
+                });
+                const id = addExampleNote(el => row.after(el), items, { target, className: row.classList.contains('disabled') ? 'off' : '' });
+                row.querySelectorAll('input').forEach(input => input.setAttribute('aria-describedby', id));
+            };
+
+            for (const name of ['query', 'hash']) {
+                const section = sections[name];
+                section.el.querySelectorAll('.head-row').forEach((row, i) => {
+                    const head = section.heads[i];
+                    const value = head.value.trim();
+                    if (!value) return;
+                    const whole = n => n.name === value || n.name === '#' + value;
+                    const part = n => /[^\w-]/.test(n.name) && !n.name.startsWith('#') && value.includes(n.name);
+                    const target = named('#' + value) || named(value) || mentions(step, headKind(head), 'i');
+                    annotate(row, notes.filter(n => whole(n) || part(n)), target, n => !whole(n));
+                });
+                section.el.querySelectorAll('.param-row').forEach(row => {
+                    const key = row.querySelector('[data-field="key"]').value.trim();
+                    annotate(row, notes.filter(n => n.name === key), named(key), () => false);
+                });
+                section.addLine.querySelectorAll('button').forEach(button => {
+                    button.classList.toggle('example-target', step.includes(`“${button.textContent}”`));
+                });
+            }
+
+            for (const note of notes.filter(n => !n.used)) {
+                const section = sections[note.name.startsWith('#') ? 'hash' : 'query'];
+                addExampleNote(el => section.addRow.before(el), [{ ...note, prefix: 'missing' }], { target: named(note.name), className: 'orphan' });
+            }
+        }
+
         urlInput.addEventListener('input', () => {
-            exampleCard.hidden = true;
+            if (activeExample && urlInput.value.trim() !== currentUrl) clearExample();
         });
         urlInput.addEventListener('input', () => {
             parseUrl();
@@ -1198,6 +1310,7 @@
                 row.querySelector('.param-toggle').setAttribute('aria-label', `Include ${kind.toLowerCase()} in URL`);
                 row.querySelector('.btn-remove').setAttribute('aria-label', `Remove ${kind.toLowerCase()}`);
             });
+            annotateExample();
         }
 
         function fillAddLine(line, parts, warn = false) {

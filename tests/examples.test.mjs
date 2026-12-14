@@ -1,21 +1,19 @@
-// The "Show me an example" menu: each example loads unchanged, and its
+// The "Try an example" chips: each example loads unchanged, and its
 // "Try this" instructions give the URL they describe.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { expectUrl, fragment, fragmentHint, openEditor, output, query } from './editor.mjs';
+import { expectUrl, fragment, fragmentHint, openEditor, query } from './editor.mjs';
 
 const page = await openEditor();
 
-const MENU = '#examplesMenu summary';
-const OPTION = '#examplesList .example-option';
+const CHIP = '#examplesList .example-chip';
 
-async function pickExample(title) {
-    await page.reload();
-    await page.click(MENU);
-    const titles = await page.evaluate(s => [...document.querySelectorAll(s)].map(el => el.querySelector('strong').textContent), OPTION);
+async function pickExample(title, viewport) {
+    await page.reload(viewport);
+    const titles = await page.evaluate(s => [...document.querySelectorAll(s)].map(el => el.textContent), CHIP);
     const index = titles.indexOf(title);
     assert.notEqual(index, -1, `no example titled ${title}`);
-    await page.click(OPTION, { nth: index });
+    await page.click(CHIP, { nth: index });
 }
 
 async function typePair(key, value) {
@@ -24,11 +22,27 @@ async function typePair(key, value) {
     await page.type(value);
 }
 
-const cardIsVisible = () => page.evaluate(() => !document.getElementById('exampleCard').hidden);
-const menuIsOpen = () => page.evaluate(() => document.getElementById('examplesMenu').open);
+const stripIsVisible = () => page.evaluate(() => !document.getElementById('exampleStrip').hidden);
+const pressedChips = () => page.evaluate(s => [...document.querySelectorAll(s)].filter(el => el.getAttribute('aria-pressed') === 'true').map(el => el.textContent), CHIP);
+const noteCount = () => page.evaluate(() => document.querySelectorAll('.example-note-row').length);
 
-describe('the examples menu', () => {
-    it('loads every example unchanged and shows its card', async () => {
+// Key (or head kind) of each highlighted row, and the note text right under each row that has one.
+function annotations(section) {
+    return page.evaluate(s => {
+        const rows = [...document.querySelectorAll(`${s} .item-row`)];
+        const name = row => row.querySelector('[data-field=key]')?.value ?? row.querySelector('.head-kind').textContent;
+        return {
+            targets: rows.filter(row => row.classList.contains('example-target')).map(name),
+            notes: Object.fromEntries(rows
+                .filter(row => row.nextElementSibling?.classList.contains('example-note-row'))
+                .map(row => [name(row), row.nextElementSibling.querySelector('.example-note').textContent])),
+            orphans: [...document.querySelectorAll(`${s} .example-note-row.orphan`)].map(row => row.textContent),
+        };
+    }, section === 'query' ? '#querySection' : '#hashSection');
+}
+
+describe('the example chips', () => {
+    it('loads every example unchanged and shows its strip', async () => {
         await page.reload();
         const examples = await page.evaluate(() => EXAMPLES.map(({ title, url }) => ({ title, url })));
         assert.equal(examples.length, 7);
@@ -36,37 +50,96 @@ describe('the examples menu', () => {
             await pickExample(title);
             await expectUrl(page, new URL(url).href);
             assert.equal(await page.evaluate(() => document.getElementById('exampleTitle').textContent), title);
-            assert.ok(await cardIsVisible());
-            assert.ok(!(await menuIsOpen()), 'menu closes after choosing');
+            assert.ok(await stripIsVisible());
+            assert.deepEqual(await pressedChips(), [title]);
         }
     });
 
-    it('Escape closes the menu', async () => {
+    it('a chip works from the keyboard', async () => {
         await page.reload();
-        await page.click(MENU);
-        assert.ok(await menuIsOpen());
-        await page.press('Escape');
-        assert.ok(!(await menuIsOpen()));
+        await page.evaluate(() => document.querySelector('.example-chip').focus());
+        await page.press('Enter');
+        assert.ok(await stripIsVisible());
+        assert.ok(await noteCount() > 0);
     });
 
-    it('typing a different URL hides the card', async () => {
+    it('puts each parameter’s meaning under its row and highlights the rows “Try this” names', async () => {
+        await pickExample('Page through an API');
+        const { targets, notes } = await annotations('query');
+        assert.deepEqual(targets, ['labels', 'page']);
+        assert.deepEqual(Object.keys(notes), ['state', 'labels', 'sort', 'direction', 'per_page', 'page']);
+        assert.match(notes.per_page, /100 at most/);
+        const describedBy = await page.evaluate(() => document.querySelector('#querySection [data-field=key]').getAttribute('aria-describedby'));
+        assert.match(await page.evaluate(id => document.getElementById(id).textContent, describedBy), /open \(the default\)/);
+    });
+
+    it('a name covering several keys explains them once', async () => {
+        await pickExample('Clean up a shared link');
+        const { notes, targets } = await annotations('query');
+        assert.deepEqual(targets, ['utm_source', 'utm_medium', 'utm_campaign']);
+        assert.match(notes.utm_source, /Google Analytics campaign tags/);
+        assert.equal(notes.utm_medium, 'Used in Try this. Same as utm_source above.');
+    });
+
+    it('notes the route, anchor and text link rows', async () => {
+        await pickExample('Open a screen in a web app');
+        assert.match((await annotations('hash')).notes.Route, /opens that API call/);
+        await pickExample('Link to a highlighted sentence');
+        const { notes, targets } = await annotations('hash');
+        assert.match(notes['Text link'], /:~:.*text=.*&text=/s);
+        assert.deepEqual(targets, ['Text link']);
+    });
+
+    it('a key not in the URL yet gets its own note, which moves to the row once added', async () => {
+        await pickExample('Tag a campaign link');
+        assert.equal((await annotations('query')).orphans.length, 1);
+        assert.ok(await page.evaluate(() => document.querySelector('#hashSection .add-to-query').classList.contains('example-target')));
+        await page.click(fragment.addToQuery);
+        await typePair('utm_term', 'code_hosting');
+        const { orphans, notes, targets } = await annotations('query');
+        assert.deepEqual(orphans, []);
+        assert.equal(notes.utm_term, 'Used in Try this. The paid search keyword.');
+        assert.deepEqual(targets, ['utm_term']);
+        assert.deepEqual((await annotations('hash')).targets, ['Anchor']);
+    });
+
+    it('typing a different URL clears the strip, notes and highlights', async () => {
         await pickExample('Open a PDF at a page');
         await page.click('#urlInput');
         await page.type('x');
-        assert.ok(!(await cardIsVisible()));
+        assert.ok(!(await stripIsVisible()));
+        assert.equal(await noteCount(), 0);
+        assert.equal(await page.evaluate(() => document.querySelectorAll('.example-target').length), 0);
+        assert.deepEqual(await pressedChips(), []);
     });
 
-    it('the close button hides the card', async () => {
+    it('editing the table keeps the notes', async () => {
+        await pickExample('Open a PDF at a page');
+        await page.click(fragment.toggle, { nth: 1 });
+        assert.equal(await noteCount(), 2);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#hashSection .example-note-row')].map(row => row.classList.contains('off'))), [false, true]);
+    });
+
+    it('the clear button clears the notes and returns focus to the chip', async () => {
         await pickExample('Open a PDF at a page');
         await page.click('#exampleClose');
-        assert.ok(!(await cardIsVisible()));
+        assert.ok(!(await stripIsVisible()));
+        assert.equal(await noteCount(), 0);
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Open a PDF at a page');
+    });
+
+    it('fits a 375px phone without sideways scrolling', async () => {
+        for (const title of ['Keep a + in a search', 'Link to a highlighted sentence']) {
+            await pickExample(title, { width: 375, height: 812 });
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 375), title);
+        }
     });
 });
 
 describe('each example’s “Try this” works as described', () => {
     it('Clean up a shared link', async () => {
         await pickExample('Clean up a shared link');
-        for (let row = 5; row >= 2; row--) await page.click(query.toggle, { nth: row });
+        for (let row = 4; row >= 2; row--) await page.click(query.toggle, { nth: row });
         await expectUrl(page, 'https://www.google.com/maps/search/?api=1&query=CN+Tower%2C+Toronto');
     });
 
@@ -103,12 +176,11 @@ describe('each example’s “Try this” works as described', () => {
         await expectUrl(page, 'https://api.github.com/repos/cli/cli/issues?state=all&sort=updated&direction=asc&per_page=100&page=1');
     });
 
-    it('Read a signed download link keeps every byte, including %2F', async () => {
-        await pickExample('Read a signed download link');
-        const url = await page.evaluate(() => EXAMPLES.find(e => e.title === 'Read a signed download link').url);
-        assert.equal(await output(page), url);
+    it('Keep a + in a search', async () => {
+        await pickExample('Keep a + in a search');
         await page.click(query.toggle, { nth: 3 });
+        await expectUrl(page, 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&fulltext=1');
         await page.click(query.toggle, { nth: 3 });
-        assert.equal(await output(page), url, 'switching a row off and on changes nothing');
+        await expectUrl(page, 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&fulltext=1&ns0=1');
     });
 });
