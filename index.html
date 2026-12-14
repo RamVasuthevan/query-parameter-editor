@@ -558,7 +558,7 @@
                     <p><strong id="exampleTitle"></strong> <span id="exampleJob"></span></p>
                     <p><span class="try-tag">Try this</span><span id="exampleTry"></span></p>
                 </div>
-                <button class="btn-remove" id="exampleClose" title="Clear example (Esc)" aria-label="Clear example">×</button>
+                <button class="btn-remove" id="exampleClose" title="Clear example" aria-label="Clear example">×</button>
             </div>
         </div>
 
@@ -746,7 +746,7 @@
                 title: 'Keep a + in a search',
                 job: 'Edit a Wikipedia search link without breaking characters that must stay encoded.',
                 url: 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&fulltext=1&ns0=1',
-                tryThis: 'Untick ns0, then Copy and open the link. The search row is copied back exactly as C%2B%2B+templates, so Wikipedia still searches for C++ templates. With a bare +, each + would be a space.',
+                tryThis: 'Untick ns0, then Copy and open the link. C%2B%2B+templates is copied back exactly, so Wikipedia still looks for C++ templates. With a bare +, each + would be a space.',
                 parameters: [
                     ['search', 'What to search for. %2B is an encoded +, and a bare + means a space.'],
                     ['title', 'The page that runs the search, Special:Search. %3A is an encoded colon.'],
@@ -759,6 +759,7 @@
         const exampleStrip = $('exampleStrip');
         const exampleChips = [];
         let activeExample = null;
+        let startingNotes = null;
 
         for (const example of EXAMPLES) {
             const chip = document.createElement('button');
@@ -767,7 +768,7 @@
             chip.textContent = example.title;
             chip.title = example.job;
             chip.setAttribute('aria-pressed', 'false');
-            chip.addEventListener('click', () => activeExample === example ? removeExample() : showExample(example));
+            chip.addEventListener('click', () => activeExample === example ? dismissExample() : showExample(example));
             const item = document.createElement('li');
             item.appendChild(chip);
             $('examplesList').appendChild(item);
@@ -776,6 +777,7 @@
 
         function setActiveExample(example) {
             activeExample = example;
+            if (!example) startingNotes = null;
             EXAMPLES.forEach((e, i) => exampleChips[i].setAttribute('aria-pressed', String(e === example)));
             exampleStrip.hidden = !example;
             if (example) {
@@ -788,6 +790,7 @@
         function showExample(example) {
             urlInput.value = example.url;
             activeExample = example;
+            startingNotes = null;
             parseUrl();
             setActiveExample(example);
         }
@@ -805,10 +808,21 @@
             chip?.focus();
         }
 
+        function dismissExample() {
+            if (currentUrl === new URL(activeExample.url).href) {
+                removeExample();
+                return;
+            }
+            const chip = exampleChips[EXAMPLES.indexOf(activeExample)];
+            clearExample();
+            chip.focus();
+        }
+
         $('exampleClose').addEventListener('click', removeExample);
         document.addEventListener('keydown', event => {
-            if (event.key !== 'Escape' || !activeExample || event.target.matches('input, select, textarea')) return;
-            removeExample();
+            if (event.key !== 'Escape' || !activeExample) return;
+            if (event.target.matches('textarea, input:not([type=checkbox], [type=radio])')) return;
+            dismissExample();
         });
 
         function mentions(text, word, flags = '') {
@@ -899,7 +913,8 @@
                 });
             }
 
-            for (const note of notes.filter(n => !n.used)) {
+            startingNotes ??= new Set(notes.filter(n => n.used).map(n => n.name));
+            for (const note of notes.filter(n => !n.used && !startingNotes.has(n.name))) {
                 const section = sections[note.name.startsWith('#') ? 'hash' : 'query'];
                 addExampleNote(el => section.addRow.before(el), [{ ...note, prefix: 'missing' }], { target: named(note.name), className: 'orphan' });
             }

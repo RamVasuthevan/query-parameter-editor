@@ -26,7 +26,6 @@ const stripIsVisible = () => page.evaluate(() => !document.getElementById('examp
 const pressedChips = () => page.evaluate(s => [...document.querySelectorAll(s)].filter(el => el.getAttribute('aria-pressed') === 'true').map(el => el.textContent), CHIP);
 const noteCount = () => page.evaluate(() => document.querySelectorAll('.example-note-row').length);
 
-// Key (or head kind) of each highlighted row, and the note text right under each row that has one.
 function annotations(section) {
     return page.evaluate(s => {
         const rows = [...document.querySelectorAll(`${s} .item-row`)];
@@ -84,6 +83,8 @@ describe('the example chips', () => {
     it('notes the route, anchor and text link rows', async () => {
         await pickExample('Open a screen in a web app');
         assert.match((await annotations('hash')).notes.Route, /opens that API call/);
+        await page.fill(fragment.headField, '/store/getInventory');
+        assert.deepEqual((await annotations('hash')).orphans, [], 'an edited route leaves no “isn’t in this URL yet” note');
         await pickExample('Link to a highlighted sentence');
         const { notes, targets } = await annotations('hash');
         assert.match(notes['Text link'], /:~:.*text=.*&text=/s);
@@ -147,8 +148,28 @@ describe('the example chips', () => {
         await page.click(query.key);
         await page.press('Escape');
         assert.ok(await stripIsVisible());
-        await page.evaluate(() => document.querySelector('.example-chip[aria-pressed=true]').focus());
+        await page.evaluate(() => document.querySelector('#querySection .param-toggle').focus());
         await page.press('Escape');
+        assert.deepEqual(await isCleared(), CLEARED);
+    });
+
+    it('once the example is edited, Escape and its chip keep the URL and only drop the notes', async () => {
+        const edited = 'https://api.github.com/repos/cli/cli/issues?state=all&sort=updated&direction=asc&per_page=100&page=2';
+        await pickExample('Page through an API');
+        await page.click(query.toggle, { nth: 1 });
+        await page.press('Escape');
+        assert.deepEqual(await isCleared(), { ...CLEARED, url: edited, rows: 6 });
+
+        await pickExample('Page through an API');
+        await page.click(query.toggle, { nth: 1 });
+        await page.click('.example-chip[aria-pressed=true]');
+        assert.deepEqual(await isCleared(), { ...CLEARED, url: edited, rows: 6 });
+    });
+
+    it('the clear button removes an edited example too', async () => {
+        await pickExample('Page through an API');
+        await page.click(query.toggle, { nth: 1 });
+        await page.click('#exampleClose');
         assert.deepEqual(await isCleared(), CLEARED);
     });
 
@@ -202,6 +223,7 @@ describe('each example’s “Try this” works as described', () => {
 
     it('Keep a + in a search', async () => {
         await pickExample('Keep a + in a search');
+        assert.deepEqual((await annotations('query')).targets, ['ns0']);
         await page.click(query.toggle, { nth: 3 });
         await expectUrl(page, 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&fulltext=1');
         await page.click(query.toggle, { nth: 3 });
