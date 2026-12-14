@@ -15,3 +15,7 @@ The fragment (after `#`) is read either by the browser or by the site's JavaScri
 Putting parameters after an anchor (`#header?key=value`) stops the browser from scrolling, so with an anchor present the editor offers to add parameters to the query instead (`?key=value#header`). If a fragment already mixes the two, it says so and offers to move the parameters to the query or turn the anchor into a route.
 
 Anything you don't touch keeps its exact text: order, duplicates, valueless keys like `?flag`, empty pieces like `&&` or a trailing `?`, and existing encoding. The browser's URL parser normalizes a few characters when you paste (for example a literal space becomes `%20`), so those come out in that normalized form. A parameter you edit is re-encoded with `encodeURIComponent`. In the editor, `+` is shown as a space.
+
+## Tests
+
+`node tests/run.mjs` drives `index.html` in headless Google Chrome with real clicks and typing, and exits non-zero if any check fails. It needs Node 22 or later and Chrome; set `CHROME_PATH` if Chrome isn't in a standard place. There's nothing to install. The same tests run on every pull request.
