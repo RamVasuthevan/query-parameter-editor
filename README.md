@@ -18,4 +18,4 @@ Anything you don't touch keeps its exact text: order, duplicates, valueless keys
 
 ## Tests
 
-`node tests/run.mjs` drives `index.html` in headless Google Chrome with real clicks and typing, and exits non-zero if any check fails. It needs Node 22 or later and Chrome; set `CHROME_PATH` if Chrome isn't in a standard place. There's nothing to install. The same tests run on every pull request.
+`node --test "tests/*.test.mjs"` drives `index.html` in headless Google Chrome with real clicks and typing, using Node's built-in test runner. It needs Node 22 or later and Chrome; set `CHROME_PATH` if Chrome isn't in a standard place. There's nothing to install. The same tests run on every pull request.
