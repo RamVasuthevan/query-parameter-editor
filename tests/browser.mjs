@@ -1,54 +1,232 @@
-import {spawn} from 'node:child_process';
-import {mkdtempSync,rmSync,writeFileSync,readFileSync} from 'node:fs';
+// Starts headless Google Chrome, serves one HTML file to it, and controls the
+// page through the Chrome DevTools Protocol. Uses only what ships with Node 22+.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
-import {tmpdir} from 'node:os';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {existsSync} from 'node:fs';
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-export function findChrome(){
-  const candidates=[process.env.CHROME_PATH,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser','C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'];
-  const bin=candidates.find(p=>p&&existsSync(p));
-  if(!bin)throw Error('Chrome not found. Install Google Chrome or set CHROME_PATH.');
-  return bin}
-// Serves dir/index.html and drives Chrome over the DevTools protocol.
-export async function launch(dir){
-  const bin=findChrome();
-  const server=http.createServer((q,r)=>{r.setHeader('content-type','text/html; charset=utf-8');r.end(readFileSync(path.join(dir,'index.html')))});
-  await new Promise(r=>server.listen(0,'127.0.0.1',r));
-  const origin='http://127.0.0.1:'+server.address().port;
-  const prof=mkdtempSync(tmpdir()+'/qpe-test-');
-  const proc=spawn(bin,['--headless=new','--no-first-run','--no-default-browser-check',...(process.env.CI?['--no-sandbox']:[]),'--remote-debugging-port=0','--user-data-dir='+prof,'about:blank'],{stdio:['ignore','ignore','pipe']});
-  const wsUrl=await new Promise((res,rej)=>{let b='';proc.stderr.on('data',d=>{b+=d;const m=b.match(/ws:\/\/\S+/);if(m)res(m[0])});setTimeout(()=>rej(Error('browser start timeout '+b)),15000).unref()});
-  const ws=new WebSocket(wsUrl);await new Promise(r=>ws.onopen=r);
-  let id=0;const pend=new Map();const errors=[];let dialogs=0;
-  ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id){const p=pend.get(d.id);pend.delete(d.id);d.error?p[1](Error(JSON.stringify(d.error))):p[0](d.result)}
-    if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);
-    if(d.method==='Page.javascriptDialogOpening'){dialogs++;send('Page.handleJavaScriptDialog',{accept:true})}};
-  let sid;const send=(method,params={})=>new Promise((res,rej)=>{pend.set(++id,[res,rej]);ws.send(JSON.stringify({id,method,params,sessionId:method.startsWith('Target.')||method.startsWith('Browser.')?undefined:sid}))});
-  const {targetId}=await send('Target.createTarget',{url:'about:blank'});
-  sid=(await send('Target.attachToTarget',{targetId,flatten:true})).sessionId;
-  await send('Page.enable');await send('Runtime.enable');
-  await send('Browser.grantPermissions',{origin,permissions:['clipboardReadWrite','clipboardSanitizedWrite']});
-  const ev=async expr=>{const r=await send('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
-  const sel=s=>JSON.stringify(s);
-  const p={actions:0,errors,get dialogs(){return dialogs},ev,send,
-    async open(w=1000,h=900){await send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<600});await send('Page.navigate',{url:origin+'/?'+Math.floor(performance.now()*1000)});await sleep(250)},
-    // Real click at the element's centre. n picks among VISIBLE matches (negative counts from the end). Throws if hidden or covered.
-    async click(s,n=0){p.actions++;const r=await ev(`(()=>{let v=[...document.querySelectorAll(${sel(s)})].filter(e=>e.checkVisibility());let e=v.at(${n});if(!e)return {err:'no visible '+${sel(s)}};e.scrollIntoView({block:'center'});let b=e.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,t=document.elementFromPoint(x,y);if(!(e.contains(t)||t?.contains(e)))return {err:'covered '+${sel(s)}};return{x,y}})()`);
-      if(r.err)throw Error(r.err);for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:r.x,y:r.y,button:'left',clickCount:1});await sleep(15)},
-    // Click a field, select all, type replacement text.
-    async fill(s,text,n=0){await p.click(s,n);await ev('document.activeElement.select?.()');p.actions++;if(text==='')await p.key('Backspace',false);else await send('Input.insertText',{text});await sleep(15)},
-    // Type into whatever has focus.
-    async type(text){p.actions++;await send('Input.insertText',{text});await sleep(15)},
-    async key(k,count=true){if(count)p.actions++;const map={Tab:9,Enter:13,Escape:27,Backspace:8,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,' ':32};const o={key:k,code:k===' '?'Space':k,windowsVirtualKeyCode:map[k],text:k==='Enter'?'\r':k===' '?' ':undefined};await send('Input.dispatchKeyEvent',{type:'keyDown',...o});await send('Input.dispatchKeyEvent',{type:'keyUp',...o,text:undefined});await sleep(15)},
-    // <select> change; counts as two actions (open, choose)
-    async choose(s,value){p.actions+=2;await ev(`(()=>{let e=document.querySelector(${sel(s)});if(!e?.checkVisibility())throw Error('hidden select');e.value=${sel(value)};if(e.value!==${sel(value)})throw Error('no option');e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`)},
-    // Paste into the URL field without counting actions (test setup).
-    async load(u){await ev(`(()=>{for(const v of ['',${sel(u)}]){urlInput.value=v;urlInput.dispatchEvent(new Event('input',{bubbles:true}))}})()`);},
-    async retype(u){await ev(`(()=>{urlInput.value=${sel(u)};urlInput.dispatchEvent(new Event('input',{bubbles:true}))})()`);},
-    out:()=>ev(`outputUrl.checkVisibility()?outputUrl.textContent:null`),
-    url:()=>ev('urlInput.value'),
-    text:()=>ev('document.body.innerText'),
-    async shot(f,full=true){const r=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:full});writeFileSync(f,Buffer.from(r.data,'base64'))},
-    async close(){ws.close();const exited=new Promise(r=>proc.exitCode!==null?r():proc.once('exit',r));proc.kill();server.close();await Promise.race([exited,sleep(5000)]);try{rmSync(prof,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch(e){console.warn('Could not remove the temporary Chrome profile:',e.message)}}};
-  return p}
+
+const CHROME_PATHS = [
+    process.env.CHROME_PATH,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+];
+
+const STEP_DELAY_MS = 15;
+const PAGE_LOAD_DELAY_MS = 250;
+const CHROME_START_TIMEOUT_MS = 15000;
+const CHROME_EXIT_TIMEOUT_MS = 5000;
+
+const KEY_CODES = { Backspace: 8, Tab: 9, Enter: 13 };
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function findChrome() {
+    const found = CHROME_PATHS.find(p => p && existsSync(p));
+    if (!found) throw new Error('Google Chrome not found. Install it or set CHROME_PATH.');
+    return found;
+}
+
+async function serveFile(file) {
+    const server = http.createServer((request, response) => {
+        response.setHeader('content-type', 'text/html; charset=utf-8');
+        response.end(readFileSync(file));
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    return { server, origin: `http://127.0.0.1:${server.address().port}` };
+}
+
+async function startChrome(profileDir) {
+    const args = [
+        '--headless=new',
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--remote-debugging-port=0',
+        `--user-data-dir=${profileDir}`,
+        'about:blank',
+    ];
+    // GitHub's Linux runners don't allow Chrome's sandbox.
+    if (process.env.CI) args.unshift('--no-sandbox');
+
+    const chrome = spawn(findChrome(), args, { stdio: ['ignore', 'ignore', 'pipe'] });
+
+    const devToolsUrl = await new Promise((resolve, reject) => {
+        let stderr = '';
+        chrome.stderr.on('data', chunk => {
+            stderr += chunk;
+            const match = stderr.match(/ws:\/\/\S+/);
+            if (match) resolve(match[0]);
+        });
+        setTimeout(() => reject(new Error(`Chrome did not start:\n${stderr}`)), CHROME_START_TIMEOUT_MS).unref();
+    });
+    return { chrome, devToolsUrl };
+}
+
+class DevTools {
+    #socket;
+    #nextId = 1;
+    #pending = new Map();
+    #listeners = new Map();
+    sessionId = undefined;
+
+    static async connect(url) {
+        const devTools = new DevTools();
+        devTools.#socket = new WebSocket(url);
+        devTools.#socket.onmessage = event => devTools.#receive(JSON.parse(event.data));
+        await new Promise(resolve => { devTools.#socket.onopen = resolve; });
+        return devTools;
+    }
+
+    send(method, params = {}) {
+        const id = this.#nextId++;
+        const isBrowserWide = method.startsWith('Target.') || method.startsWith('Browser.');
+        const sessionId = isBrowserWide ? undefined : this.sessionId;
+        this.#socket.send(JSON.stringify({ id, method, params, sessionId }));
+        return new Promise((resolve, reject) => this.#pending.set(id, { resolve, reject }));
+    }
+
+    on(method, listener) {
+        this.#listeners.set(method, listener);
+    }
+
+    close() {
+        this.#socket.close();
+    }
+
+    #receive(message) {
+        if (message.id) {
+            const { resolve, reject } = this.#pending.get(message.id);
+            this.#pending.delete(message.id);
+            if (message.error) reject(new Error(JSON.stringify(message.error)));
+            else resolve(message.result);
+        } else {
+            this.#listeners.get(message.method)?.(message.params);
+        }
+    }
+}
+
+// Runs in the page: returns the centre of the nth visible match, or why it can't be clicked.
+function findClickPoint(selector, nth) {
+    const visible = [...document.querySelectorAll(selector)].filter(el => el.checkVisibility());
+    const element = visible.at(nth);
+    if (!element) return { error: `No visible element matches ${selector}` };
+
+    element.scrollIntoView({ block: 'center' });
+    const box = element.getBoundingClientRect();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const topmost = document.elementFromPoint(x, y);
+    if (!element.contains(topmost) && !topmost?.contains(element)) {
+        return { error: `${selector} is covered by another element` };
+    }
+    return { x, y };
+}
+
+export class Page {
+    errors = [];
+    dialogs = 0;
+
+    constructor({ devTools, chrome, server, origin, profileDir }) {
+        this.devTools = devTools;
+        this.chrome = chrome;
+        this.server = server;
+        this.origin = origin;
+        this.profileDir = profileDir;
+
+        devTools.on('Runtime.exceptionThrown', ({ exceptionDetails }) => {
+            this.errors.push(exceptionDetails.exception?.description ?? exceptionDetails.text);
+        });
+        devTools.on('Page.javascriptDialogOpening', () => {
+            this.dialogs++;
+            devTools.send('Page.handleJavaScriptDialog', { accept: true });
+        });
+    }
+
+    // Loads a fresh copy of the page at the given viewport size.
+    async reload({ width = 1000, height = 900 } = {}) {
+        await this.devTools.send('Emulation.setDeviceMetricsOverride', {
+            width, height, deviceScaleFactor: 1, mobile: width < 600,
+        });
+        await this.devTools.send('Page.navigate', { url: `${this.origin}/?load=${performance.now()}` });
+        await sleep(PAGE_LOAD_DELAY_MS);
+    }
+
+    // Runs a function (or expression string) in the page and returns its JSON-safe result.
+    async evaluate(fn, ...args) {
+        const expression = typeof fn === 'function' ? `(${fn})(...${JSON.stringify(args)})` : fn;
+        const result = await this.devTools.send('Runtime.evaluate', {
+            expression, awaitPromise: true, returnByValue: true, userGesture: true,
+        });
+        if (result.exceptionDetails) {
+            const details = result.exceptionDetails;
+            throw new Error(details.exception?.description ?? details.text);
+        }
+        return result.result.value;
+    }
+
+    // A real mouse click on the nth visible element matching the selector.
+    async click(selector, { nth = 0 } = {}) {
+        const point = await this.evaluate(findClickPoint, selector, nth);
+        if (point.error) throw new Error(point.error);
+        for (const type of ['mousePressed', 'mouseReleased']) {
+            await this.devTools.send('Input.dispatchMouseEvent', { type, x: point.x, y: point.y, button: 'left', clickCount: 1 });
+        }
+        await sleep(STEP_DELAY_MS);
+    }
+
+    // Clicks a text field, selects its contents and types over them.
+    async fill(selector, text, options) {
+        await this.click(selector, options);
+        await this.evaluate(() => document.activeElement.select?.());
+        if (text === '') await this.press('Backspace');
+        else await this.type(text);
+    }
+
+    // Types into whatever has focus, as if pasted.
+    async type(text) {
+        await this.devTools.send('Input.insertText', { text });
+        await sleep(STEP_DELAY_MS);
+    }
+
+    async press(key) {
+        const event = { key, code: key, windowsVirtualKeyCode: KEY_CODES[key] };
+        await this.devTools.send('Input.dispatchKeyEvent', { type: 'keyDown', ...event, text: key === 'Enter' ? '\r' : undefined });
+        await this.devTools.send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
+        await sleep(STEP_DELAY_MS);
+    }
+
+    async close() {
+        this.devTools.close();
+        const exited = new Promise(resolve => {
+            if (this.chrome.exitCode !== null) resolve();
+            else this.chrome.once('exit', resolve);
+        });
+        this.chrome.kill();
+        this.server.close();
+        await Promise.race([exited, sleep(CHROME_EXIT_TIMEOUT_MS)]);
+        try {
+            rmSync(this.profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+        } catch (error) {
+            console.warn('Could not remove the temporary Chrome profile:', error.message);
+        }
+    }
+}
+
+export async function launch(htmlFile) {
+    const { server, origin } = await serveFile(htmlFile);
+    const profileDir = mkdtempSync(path.join(tmpdir(), 'qpe-test-'));
+    const { chrome, devToolsUrl } = await startChrome(profileDir);
+    const devTools = await DevTools.connect(devToolsUrl);
+
+    const { targetId } = await devTools.send('Target.createTarget', { url: 'about:blank' });
+    devTools.sessionId = (await devTools.send('Target.attachToTarget', { targetId, flatten: true })).sessionId;
+    await devTools.send('Page.enable');
+    await devTools.send('Runtime.enable');
+    await devTools.send('Browser.grantPermissions', { origin, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+
+    return new Page({ devTools, chrome, server, origin, profileDir });
+}
