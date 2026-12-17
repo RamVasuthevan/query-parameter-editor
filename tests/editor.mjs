@@ -15,6 +15,7 @@ const FRAGMENT = '#hashSection';
 
 export const query = {
     key: `${QUERY} [data-field=key]`,
+    value: `${QUERY} [data-field=value]`,
     toggle: `${QUERY} .param-row .param-toggle`,
     addParameter: `${QUERY} .add-param`,
 };

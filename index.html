@@ -344,7 +344,171 @@
             min-width: 0;
         }
 
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .examples-bar {
+            display: flex;
+            align-items: baseline;
+            gap: 6px 10px;
+            margin-top: 10px;
+        }
+
+        .examples-bar-label {
+            flex: none;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .example-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-width: 0;
+            list-style: none;
+        }
+
+        .example-chip {
+            padding: 4px 11px;
+            border: 1px solid #c9d7e8;
+            border-radius: 999px;
+            background: white;
+            color: #0062cc;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .example-chip:hover {
+            border-color: #9fbde0;
+            background: #eaf3ff;
+        }
+
+        .example-chip[aria-pressed="true"] {
+            border-color: #0062cc;
+            background: #0062cc;
+            color: white;
+        }
+
+        .example-strip {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 7px 6px 7px 12px;
+            border: 1px solid #f0dc9e;
+            border-left: 3px solid #e0a800;
+            border-radius: 6px;
+            background: #fffbeb;
+            color: #444;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .example-strip[hidden] {
+            display: none;
+        }
+
+        .example-strip-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .example-strip strong {
+            margin-right: 4px;
+            color: #222;
+        }
+
+        .try-tag {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 0 6px;
+            border-radius: 3px;
+            background: #f7df8f;
+            color: #5c4300;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            vertical-align: 1px;
+        }
+
+        .example-strip .btn-remove {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            color: #7a6526;
+        }
+
+        .example-strip .btn-remove:hover {
+            background: #f9edc4;
+        }
+
+        .url-table tr.example-target > td {
+            background: #fff6d6;
+        }
+
+        .url-table tr.example-target > td:first-child {
+            box-shadow: inset 3px 0 #e0a800;
+        }
+
+        .btn-quiet.example-target {
+            background: #fff6d6;
+            box-shadow: inset 0 0 0 1px #e0a800;
+        }
+
+        .url-table td.example-note {
+            padding: 0 4px 8px;
+            color: #6b7280;
+            font-size: 12px;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .example-note p + p {
+            margin-top: 2px;
+        }
+
+        .example-note code {
+            padding: 0 4px;
+            border-radius: 3px;
+            background: #eceff3;
+            color: #3d4450;
+            font-size: 11.5px;
+        }
+
+        .example-note-row.off .example-note {
+            opacity: 0.55;
+        }
+
+        .example-note-row.orphan .example-note {
+            padding-top: 4px;
+        }
         @media (max-width: 600px) {
+            .examples-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+            }
+
+            .example-chips {
+                flex-wrap: nowrap;
+                margin: 0 -10px;
+                padding: 4px 10px;
+                overflow-x: auto;
+                scroll-padding: 0 10px;
+                scrollbar-width: none;
+                mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 28px), transparent);
+            }
+
+            .example-chip {
+                padding: 7px 12px;
+            }
             body {
                 padding: 8px;
             }
@@ -385,6 +549,17 @@
             <label for="urlInput">URL:</label>
             <input type="text" id="urlInput" placeholder="Paste a URL to edit its parameters…">
             <div class="error" id="urlError"></div>
+            <div class="examples-bar">
+                <span class="examples-bar-label" id="examplesLabel">Try an example:</span>
+                <ul class="example-chips" id="examplesList" aria-labelledby="examplesLabel"></ul>
+            </div>
+            <div class="example-strip" id="exampleStrip" role="region" aria-label="Example" aria-live="polite" hidden>
+                <div class="example-strip-text">
+                    <p><strong id="exampleTitle"></strong> <span id="exampleJob"></span></p>
+                    <p><span class="try-tag">Try this</span><span id="exampleTry"></span></p>
+                </div>
+                <button class="btn-remove" id="exampleClose" title="Clear example" aria-label="Clear example">×</button>
+            </div>
         </div>
 
         <table class="url-table">
@@ -497,6 +672,257 @@
         let typingBaseline = null;
         let copyResetTimer = null;
 
+        const EXAMPLES = [
+            {
+                title: 'Remove trackers from a link',
+                job: 'Strip tracking parameters from a link before you share it.',
+                url: 'https://www.google.com/maps/search/?api=1&query=CN+Tower%2C+Toronto&utm_source=newsletter&utm_medium=email&utm_campaign=dec_digest',
+                tryThis: 'Untick the three utm_ rows, then Copy and open the link: the map still finds the CN Tower.',
+                parameters: [
+                    ['api', 'Required by Google Maps links. Always 1. Keep it.'],
+                    ['query', 'What to search for on the map. Keep it.'],
+                    ['utm_source, utm_medium, utm_campaign', 'Tracking parameters for analytics: where the visit came from (newsletter), the medium (email) and the campaign. The page works without them.'],
+                ],
+            },
+            {
+                title: 'Link to highlighted text',
+                job: 'Share a link that scrolls to exact words on a page and highlights them.',
+                url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#:~:text=Causes&text=linked',
+                tryThis: 'In the Text link row, replace Causes with another word from the page, such as hreflang. Write spaces as %20. Then Copy and open the link.',
+                parameters: [
+                    [':~:', 'Starts the browser’s instructions. Page scripts can’t see what follows.'],
+                    ['text=', 'Text to scroll to and highlight. Dashes, commas and & inside the text must be percent-encoded.'],
+                    ['&text=', 'A second phrase to highlight.'],
+                ],
+            },
+            {
+                title: 'Open a PDF at a page',
+                job: 'Share a PDF link that opens at a chosen page and zoom.',
+                url: 'https://www.rfc-editor.org/rfc/rfc9110.pdf#page=5&zoom=150',
+                tryThis: 'Change page from 5 to 20, or untick zoom. Then Copy and open the link.',
+                parameters: [
+                    ['page', 'Page to open. Read by most browsers’ built-in PDF viewers.'],
+                    ['zoom', 'Zoom as a percentage, e.g. 150. Without it, the viewer’s usual zoom.'],
+                ],
+            },
+            {
+                title: 'Add UTM tracking parameters',
+                job: 'Tag a link with UTM parameters so analytics credits each visit to a campaign.',
+                url: 'https://github.com/pricing?utm_source=google&utm_medium=cpc&utm_campaign=team_plans&utm_content=compare_link#compare-plans',
+                tryThis: 'In Query, press “+ Parameter” and add key utm_term, value code_hosting. Then Copy and open the link: it lands on the plan comparison.',
+                parameters: [
+                    ['utm_source', 'Where the visit came from, e.g. google or a newsletter.'],
+                    ['utm_medium', 'The kind of link, e.g. cpc, banner or email.'],
+                    ['utm_campaign', 'The campaign: a product, slogan or promo code.'],
+                    ['utm_content', 'Tells apart links in the same campaign, e.g. two buttons in one email.'],
+                    ['utm_term', 'The paid search keyword.'],
+                    ['#compare-plans', 'Anchor: the browser scrolls to the element with this ID.'],
+                ],
+            },
+            {
+                title: 'Deep link into a web app',
+                job: 'Deep link to one part of a web app with the route after the #.',
+                url: 'https://petstore.swagger.io/#/pet/findPetsByStatus',
+                tryThis: 'In the Route row, change /pet/findPetsByStatus to /store/getInventory, then Copy and open the link: Swagger UI opens a different API call.',
+                parameters: [
+                    ['#/pet/findPetsByStatus', 'Route: Swagger UI reads it as #/section/operation and opens that API call. It stays in the browser and is never sent to the server.'],
+                ],
+            },
+            {
+                title: 'Edit an API URL',
+                job: 'Change the filters and paging of a GitHub API URL without retyping it.',
+                url: 'https://api.github.com/repos/cli/cli/issues?state=all&labels=bug&sort=updated&direction=asc&per_page=100&page=2',
+                tryThis: 'Untick labels and set page to 1, then Copy and open the link. You get JSON for the 100 least recently updated issues, with any label. GitHub counts pull requests as issues.',
+                parameters: [
+                    ['state', 'Which issues: open (the default), closed or all.'],
+                    ['labels', 'Comma-separated label names to filter by.'],
+                    ['sort', 'Sort by created (the default), updated or comments.'],
+                    ['direction', 'Sort order: asc, or desc (the default).'],
+                    ['per_page', 'Results per page: 30 by default, 100 at most.'],
+                    ['page', 'Which page of results, starting at 1.'],
+                ],
+            },
+            {
+                title: 'Edit a search URL',
+                job: 'Edit a search link by hand and keep the + in C++ encoded as %2B.',
+                url: 'https://en.wikipedia.org/w/index.php?search=C%2B%2B+templates&title=Special%3ASearch&fulltext=1&ns0=1',
+                tryThis: 'Untick fulltext, then Copy and open the link: Wikipedia goes straight to its article on C++ templates. That works because C%2B%2B is copied back exactly. A bare + would be a space.',
+                parameters: [
+                    ['search', 'What to search for. %2B is an encoded +, and a bare + means a space.'],
+                    ['title', 'The page that runs the search, Special:Search. %3A is an encoded colon.'],
+                    ['fulltext', 'Always show the list of results, even when a page has exactly this title.'],
+                    ['ns0', 'Search articles (namespace 0). Other ns parameters add other namespaces, such as talk pages.'],
+                ],
+            },
+        ];
+
+        const exampleStrip = $('exampleStrip');
+        const exampleChips = [];
+        let activeExample = null;
+        let startingNotes = null;
+
+        for (const example of EXAMPLES) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'example-chip';
+            chip.textContent = example.title;
+            chip.title = example.job;
+            chip.setAttribute('aria-pressed', 'false');
+            chip.addEventListener('click', () => activeExample === example ? dismissExample() : showExample(example));
+            const item = document.createElement('li');
+            item.appendChild(chip);
+            $('examplesList').appendChild(item);
+            exampleChips.push(chip);
+        }
+
+        function setActiveExample(example) {
+            activeExample = example;
+            if (!example) startingNotes = null;
+            EXAMPLES.forEach((e, i) => exampleChips[i].setAttribute('aria-pressed', String(e === example)));
+            exampleStrip.hidden = !example;
+            if (example) {
+                $('exampleTitle').textContent = example.title;
+                $('exampleJob').textContent = example.job;
+                $('exampleTry').textContent = example.tryThis;
+            }
+        }
+
+        function showExample(example) {
+            urlInput.value = example.url;
+            activeExample = example;
+            startingNotes = null;
+            parseUrl();
+            setActiveExample(example);
+        }
+
+        function clearExample() {
+            setActiveExample(null);
+            annotateExample();
+        }
+
+        function removeExample() {
+            const chip = exampleChips[EXAMPLES.indexOf(activeExample)];
+            clearExample();
+            urlInput.value = '';
+            parseUrl();
+            chip?.focus();
+        }
+
+        function dismissExample() {
+            if (currentUrl === new URL(activeExample.url).href) {
+                removeExample();
+                return;
+            }
+            const chip = exampleChips[EXAMPLES.indexOf(activeExample)];
+            clearExample();
+            chip.focus();
+        }
+
+        $('exampleClose').addEventListener('click', removeExample);
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !activeExample) return;
+            if (event.target.matches('textarea, input:not([type=checkbox], [type=radio])')) return;
+            dismissExample();
+        });
+
+        function mentions(text, word, flags = '') {
+            const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`, flags).test(text);
+        }
+
+        function exampleNoteCell(items, target) {
+            const cell = document.createElement('td');
+            cell.colSpan = 2;
+            cell.className = 'example-note';
+            cell.id = `example-note-${annotateExample.count++}`;
+            if (target) {
+                const flag = document.createElement('span');
+                flag.className = 'visually-hidden';
+                flag.textContent = 'Used in Try this. ';
+                cell.appendChild(flag);
+            }
+            for (const { name, meaning, prefix } of items) {
+                const line = document.createElement('p');
+                const code = document.createElement('code');
+                code.textContent = name;
+                if (prefix === 'same') line.append('Same as ', code, ' above.');
+                else if (prefix === 'missing') line.append(code, ` isn’t in this URL yet. ${meaning}`);
+                else if (prefix) line.append(code, ' ', meaning);
+                else line.append(meaning);
+                cell.appendChild(line);
+            }
+            return cell;
+        }
+
+        function addExampleNote(before, items, { target = false, className = '' } = {}) {
+            const row = document.createElement('tr');
+            row.className = `example-note-row ${className}`.trim();
+            row.classList.toggle('example-target', target);
+            const cell = exampleNoteCell(items, target);
+            row.append(document.createElement('td'), cell, document.createElement('td'));
+            before(row);
+            return cell.id;
+        }
+
+        function annotateExample() {
+            annotateExample.count ??= 0;
+            document.querySelectorAll('.example-note-row').forEach(row => row.remove());
+            document.querySelectorAll('.example-target').forEach(el => el.classList.remove('example-target'));
+            document.querySelectorAll('[aria-describedby^="example-note-"]').forEach(el => el.removeAttribute('aria-describedby'));
+            if (!activeExample) return;
+
+            const step = activeExample.tryThis;
+            const notes = activeExample.parameters.flatMap(([names, meaning]) => {
+                const list = names.split(',').map(name => name.trim());
+                const group = list.length > 1 ? { first: null } : null;
+                return list.map(name => ({ name, meaning, group, used: false }));
+            });
+            const prefixes = [...step.matchAll(/(?<![\w-])([\w-]+_)(?![\w-])/g)].map(m => m[1]);
+            const named = key => key && (mentions(step, key) || prefixes.some(p => key.startsWith(p)));
+
+            const annotate = (row, matched, target, prefix) => {
+                row.classList.toggle('example-target', target);
+                if (!matched.length) return;
+                matched.forEach(n => n.used = true);
+                const items = matched.map(n => {
+                    if (n.group && n.group.first && n.group.first !== n.name) return { ...n, name: n.group.first, prefix: 'same' };
+                    if (n.group) n.group.first = n.name;
+                    return { ...n, prefix: prefix(n) };
+                });
+                const id = addExampleNote(el => row.after(el), items, { target, className: row.classList.contains('disabled') ? 'off' : '' });
+                row.querySelectorAll('input').forEach(input => input.setAttribute('aria-describedby', id));
+            };
+
+            for (const name of ['query', 'hash']) {
+                const section = sections[name];
+                section.el.querySelectorAll('.head-row').forEach((row, i) => {
+                    const head = section.heads[i];
+                    const value = head.value.trim();
+                    if (!value) return;
+                    const whole = n => n.name === value || n.name === '#' + value;
+                    const part = n => /[^\w-]/.test(n.name) && !n.name.startsWith('#') && value.includes(n.name);
+                    const target = named('#' + value) || named(value) || mentions(step, headKind(head), 'i');
+                    annotate(row, notes.filter(n => whole(n) || part(n)), target, n => !whole(n));
+                });
+                section.el.querySelectorAll('.param-row').forEach(row => {
+                    const key = row.querySelector('[data-field="key"]').value.trim();
+                    annotate(row, notes.filter(n => n.name === key), named(key), () => false);
+                });
+                section.addLine.querySelectorAll('button').forEach(button => {
+                    button.classList.toggle('example-target', step.includes(`“${button.textContent}”`));
+                });
+            }
+
+            startingNotes ??= new Set(notes.filter(n => n.used).map(n => n.name));
+            for (const note of notes.filter(n => !n.used && !startingNotes.has(n.name))) {
+                const section = sections[note.name.startsWith('#') ? 'hash' : 'query'];
+                addExampleNote(el => section.addRow.before(el), [{ ...note, prefix: 'missing' }], { target: named(note.name), className: 'orphan' });
+            }
+        }
+
+        urlInput.addEventListener('input', () => {
+            if (activeExample && urlInput.value.trim() !== currentUrl) clearExample();
+        });
         urlInput.addEventListener('input', () => {
             parseUrl();
             if (document.activeElement !== urlInput && currentUrl) urlInput.value = currentUrl;
@@ -907,6 +1333,7 @@
                 row.querySelector('.param-toggle').setAttribute('aria-label', `Include ${kind.toLowerCase()} in URL`);
                 row.querySelector('.btn-remove').setAttribute('aria-label', `Remove ${kind.toLowerCase()}`);
             });
+            annotateExample();
         }
 
         function fillAddLine(line, parts, warn = false) {

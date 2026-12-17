@@ -21,7 +21,7 @@ const PAGE_LOAD_DELAY_MS = 250;
 const CHROME_START_TIMEOUT_MS = 15000;
 const CHROME_EXIT_TIMEOUT_MS = 5000;
 
-const KEY_CODES = { Backspace: 8, Tab: 9, Enter: 13 };
+const KEY_CODES = { Backspace: 8, Tab: 9, Enter: 13, Escape: 27 };
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
